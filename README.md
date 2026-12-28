@@ -15,11 +15,14 @@ npm run web        # opens the app in a browser
 npm run android    # opens Expo Go or an emulator
 ```
 
-The project uses Expo SDK 58. If the Expo Go in your app store does not support SDK 58 yet, build the app onto a phone or emulator instead. This needs [Android Studio](https://developer.android.com/studio):
+The project uses Expo SDK 58. If the Expo Go in your app store does not support SDK 58 yet, build the app onto a phone or emulator instead. Android needs [Android Studio](https://developer.android.com/studio), and iPhone needs a Mac with Xcode:
 
 ```sh
 npx expo run:android
+npx expo run:ios       # on a Mac with Xcode
 ```
+
+npm is the package manager this project uses. Yarn and pnpm work too, but use only one of them. After you pull new packages, run `npm install`, then `npx expo prebuild --clean` before you build again.
 
 In a browser, everything works except the camera on some computers, fingerprint, and alerts while the app is closed.
 
