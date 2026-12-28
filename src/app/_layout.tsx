@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Banners } from '../components/Banners';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Engine } from '../components/Engine';
 import { LockScreen } from '../components/LockScreen';
 import { useApp } from '../store';
@@ -49,6 +50,7 @@ export default function RootLayout() {
         </Stack>
         {signedIn && hasPin ? <Engine /> : null}
         {locked ? <LockScreen /> : <Banners />}
+        <ConfirmDialog />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
