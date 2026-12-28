@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Kidney check",
+    "slug": "kidney-check-app",
+    "scheme": "kidneycheck",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#E4E7E5",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kidneycheck.app"
+    },
+    "android": {
+      "package": "com.kidneycheck.app",
+      "allowBackup": false,
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "adaptiveIcon": {
+        "backgroundColor": "#E4E7E5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera scans the code on a person's card and urine cup.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "The microphone records the Hausa phrases in the voice studio."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Face ID opens the app instead of your PIN."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3F6A55",
+          "defaultChannel": "today"
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#E4E7E5"
+        }
+      ]
+    ]
+  }
+}
