@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { HeaderActions } from '../../../components/HeaderActions';
+import { MainBar } from '../../../components/HeaderActions';
 import { Button, Card, Cell, Chip, go, Header, Note, Row, Screen, Stat, Text } from '../../../components/ui';
 import { isOpen } from '../../../domain/flow';
 import { LOW_STOCK } from '../../../domain/notificationPlan';
-import { clock, fullDate, isSameDay, plural, startOfDay } from '../../../domain/time';
+import { clock, isSameDay, headDate, plural, startOfDay } from '../../../domain/time';
 import { useNow } from '../../../hooks/useNow';
 import { useTask } from '../../../hooks/useTask';
 import { isOffline, useApp } from '../../../store';
@@ -30,8 +30,9 @@ export default function Today() {
   const byKind = Object.entries(kinds).map(([k, label]) => ({ label, n: outbox.filter((o) => o.kind === k).length })).filter((x) => x.n > 0);
 
   return (
-    <Screen tabs>
-      <Header title="Today" eyebrow={fullDate(today)} right={<HeaderActions />} />
+    <Screen tabs still={2}>
+      <MainBar />
+      <Header title="Today" second={headDate(today)} />
       <View style={styles.stats}>
         <Stat icon="kit" value={tested} label="people tested" />
         <Stat icon="calendar" value={booked} label="visits booked" />
@@ -70,7 +71,7 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: 10 },
+  stats: { flexDirection: 'row', gap: 8 },
   kinds: { gap: 9 },
   kind: { flexDirection: 'row', justifyContent: 'space-between' },
 });

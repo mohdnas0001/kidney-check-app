@@ -10,7 +10,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioSourc
 import * as Speech from 'expo-speech';
 import { create } from 'zustand';
 import { phrases, type PhraseId } from '../i18n/phrases';
-import { voiceClips } from '../i18n/voiceClips';
+import { computerClips, voiceClips } from '../i18n/voiceClips';
 import { useApp } from '../store';
 import { recordingUri } from './recordings';
 
@@ -22,9 +22,11 @@ interface VoiceState {
   playing: PhraseId | null;
   /** The phrase that has no recording yet, so the screen can explain. */
   missing: PhraseId | null;
+  /** The voice that is playing now was made by a computer, so the screen must say so. */
+  computer: boolean;
 }
 
-export const useVoice = create<VoiceState>(() => ({ playing: null, missing: null }));
+export const useVoice = create<VoiceState>(() => ({ playing: null, missing: null, computer: false }));
 
 let player: AudioPlayer | null = null;
 /** Goes up with every new request, so an old one stops quietly. */
@@ -88,16 +90,19 @@ const speak = (text: string, lang: Lang, voice?: string) =>
 
 async function playOne(id: PhraseId, lang: Lang): Promise<boolean> {
   if (lang === 'en') {
+    useVoice.setState({ computer: true });
     await speak(phrases[id].en, 'en');
     return true;
   }
   const recording = useApp.getState().recordings[id];
   const clip = voiceClips[id];
+  useVoice.setState({ computer: !recording && computerClips.includes(id) });
   if (recording) await playClip({ uri: recordingUri(recording.file) });
   else if (clip !== undefined) await playClip(clip);
   else {
     const voice = await findDeviceVoice('ha');
     if (!voice) return false;
+    useVoice.setState({ computer: true });
     await speak(phrases[id].ha, 'ha', voice.identifier);
   }
   return true;

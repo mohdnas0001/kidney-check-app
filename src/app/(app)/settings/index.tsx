@@ -12,6 +12,7 @@ import { askBiometrics, canUseBiometrics } from '../../../services/biometrics';
 import { confirm } from '../../../services/confirm';
 import { signOut } from '../../../services/session';
 import { useApp } from '../../../store';
+import { colors } from '../../../theme';
 
 export default function Settings() {
   const { user, settings, outbox, recordings } = useApp();
@@ -36,7 +37,7 @@ export default function Settings() {
       footer={
         <View style={styles.footer}>
           <Button title="Lock" kind="light" compact style={styles.half} onPress={() => { router.dismissTo('/queue'); lock(); }} />
-          <Button title="Sign out" kind="light" compact color="#A12720" style={styles.half} disabled={outbox.length > 0} onPress={leave} />
+          <Button title="Sign out" kind="light" compact color={colors.redDeep} style={styles.half} disabled={outbox.length > 0} onPress={leave} />
         </View>
       }
     >
@@ -68,6 +69,7 @@ export default function Settings() {
         <Row icon="shield" title="Change PIN" onPress={() => go('/settings/change-pin')} />
         <Row icon="person" title="Open with fingerprint or face" sub={canFinger ? undefined : 'Not set up on this phone'} right={<Toggle label="Open with fingerprint or face" value={settings.fingerprint} disabled={!canFinger} onChange={(v) => void setFinger(v)} />} />
         <Row icon="phone" title="Lost phone" sub="Lock it from another phone" onPress={() => go('/settings/lost-phone')} />
+        <Row icon="rules" title="How the app decides" sub="Limits, sources and what it cannot do" onPress={() => go('/settings/decides')} />
         <Row icon="help" title="How to use the app" onPress={() => go('/settings/help')} />
       </Card>
 

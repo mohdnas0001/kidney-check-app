@@ -1,39 +1,39 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Bubble } from '../../../components/Bubble';
+import { MainBar } from '../../../components/HeaderActions';
 import { Line } from '../../../components/Icon';
 import { ageText } from '../../../components/person';
-import { Avatar, Button, Card, Chip, go, RoundButton, Row, Screen, Shortcut, Text } from '../../../components/ui';
+import { Avatar, Button, Card, Chip, go, Header, Row, Screen, Shortcut, Text } from '../../../components/ui';
 import { isOpen, MAX_OPEN, needYou, queue, type QueueEntry } from '../../../domain/flow';
-import { unreadCount } from '../../../domain/notificationPlan';
 import { bookingLabel } from '../../../domain/rules';
-import { clock, countdown, isSameDay, longDate, plural } from '../../../domain/time';
+import { clock, countdown, isSameDay, headDate, plural } from '../../../domain/time';
 import type { Person } from '../../../domain/types';
 import { useNow } from '../../../hooks/useNow';
-import { useShort } from '../../../hooks/useShort';
 import { openVisitStep } from '../../../hooks/visitFlow';
 import { isOffline, useApp } from '../../../store';
-import { colors, fonts, radius, shadow, tabular, tones } from '../../../theme';
+import { colors, fonts, tabular } from '../../../theme';
 
-/** The one person to go to now, with the one thing to do. */
+/** The one person to go to now, with the one thing to do. Black means now, white means there is still time, red means danger. */
 function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry; person: Person; now: number }) {
   const waiting = step.until !== undefined;
   const red = step.tone === 'red';
+  const look = red ? styles.nextRed : waiting ? styles.nextWaiting : null;
+  const ink = waiting ? colors.ink : colors.white;
+  const quiet = waiting ? colors.soft : red ? '#FBE4E1' : '#C9D1CD';
   // A finished urine test can only be read for a few minutes, so the time left is shown.
   const closes = step.key === 'urine' && visit.urineExpiresAt ? `${countdown(visit.urineExpiresAt - now)} left` : null;
   const label = waiting ? `Back in ${countdown((step.until ?? now) - now)}` : step.label;
   const open = () => openVisitStep(visit.id);
   return (
-    <View style={[styles.next, red ? styles.nextRed : null]}>
+    <View style={[styles.next, look]}>
       <Pressable accessible={false} focusable={false} onPress={open} style={styles.who}>
-        <Avatar name={person.name} size={58} />
-        <View style={styles.flex}>
-          <Text variant="small" color={red ? tones.red.fg : colors.leafInk} style={styles.tag}>{waiting ? 'First to be ready' : 'Next person'}</Text>
-          <Text variant="screen" numberOfLines={2}>{person.name}</Text>
-          <Text variant="small">{step.detail}</Text>
+        <View style={styles.tagRow}>
+          <Text variant="small" color={quiet} style={[styles.tag, styles.flex]}>{waiting ? 'First to be ready' : red ? 'Go to this person now' : 'Next person'}</Text>
+          {closes ? <View style={styles.time}><Line name="clock" size={15} color={ink} /><Text maxFontSizeMultiplier={1.2} color={ink} style={styles.timeText}>{closes}</Text></View> : null}
         </View>
-        {closes ? <View style={styles.time}><Line name="clock" size={15} color={tones.amber.fg} width={2.2} /><Text maxFontSizeMultiplier={1.2} color={tones.amber.fg} style={styles.timeText}>{closes}</Text></View> : null}
+        <Text variant="title" color={ink} numberOfLines={2}>{person.name}</Text>
+        <Text color={quiet}>{step.detail}</Text>
       </Pressable>
-      <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'red' : waiting ? 'light' : 'main'} onPress={open} />
+      <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'onRed' : waiting ? 'light' : 'onDark'} onPress={open} />
     </View>
   );
 }
@@ -48,10 +48,8 @@ const Places = ({ used }: { used: number }) => (
 
 export default function Queue() {
   const now = useNow();
-  const { people, visits, appointments, outbox, info, day } = useApp();
+  const { people, visits, appointments, outbox } = useApp();
   const offline = useApp(isOffline);
-  const unread = useApp((s) => unreadCount(s.notifications));
-  const short = useShort();
   const person = (id: string) => people.find((p) => p.id === id);
 
   const open = queue(visits, now).filter((e) => person(e.visit.personId));
@@ -63,16 +61,10 @@ export default function Queue() {
   const next = first ? person(first.visit.personId) : undefined;
 
   return (
-    <Screen tabs>
-      <View style={styles.bar}>
-        <RoundButton icon="bell" label="Alerts" badge={unread} onPress={() => go('/notifications')} />
-        <View style={styles.at}><Line name="home" size={16} color={colors.leafDark} width={2.2} /><Text numberOfLines={1} style={styles.atText}>{info?.places.find((p) => p.id === day?.placeId)?.name ?? 'No place chosen'}</Text></View>
-        <RoundButton icon="gear" label="Settings" onPress={() => go('/settings')} />
-      </View>
+    <Screen tabs still={2}>
+      <MainBar />
       <View style={styles.hello}>
-        <Bubble size={short ? 48 : 70} halo={1.8} />
-        <Text accessibilityRole="header" variant="display" center>{title}</Text>
-        <Text variant="small" center>{longDate(now)}</Text>
+        <Header title={title} second={headDate(now)} />
         {offline || outbox.length > 0 ? (
           <View style={styles.chips}>
             {offline ? <Chip tone="amber">No internet</Chip> : null}
@@ -124,21 +116,20 @@ export default function Queue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  at: { flexShrink: 1, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: '#FFFFFF', paddingLeft: 13, paddingRight: 17, ...shadow },
-  atText: { flexShrink: 1, fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, color: colors.leafInk },
-  hello: { alignItems: 'center', gap: 4, marginTop: -6, paddingBottom: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 8 },
-  next: { borderRadius: radius.card + 4, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', padding: 13, gap: 16, ...shadow },
-  nextRed: { backgroundColor: '#FFF1EF', borderColor: '#F8CFCA' },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 13 },
-  tag: { fontFamily: fonts.semi },
-  time: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingLeft: 8, paddingRight: 11, paddingVertical: 6, backgroundColor: tones.amber.bg },
-  timeText: { fontFamily: fonts.semi, fontSize: 13, lineHeight: 17, ...tabular },
-  empty: { gap: 16, paddingTop: 6 },
-  tiles: { flexDirection: 'row', gap: 10 },
+  hello: { gap: 2, paddingBottom: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingBottom: 6 },
+  next: { borderRadius: 28, backgroundColor: colors.act, padding: 8, gap: 18 },
+  nextRed: { backgroundColor: colors.redDeep },
+  nextWaiting: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  who: { gap: 3, paddingHorizontal: 12, paddingTop: 11 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', minHeight: 28, gap: 10 },
+  tag: { fontFamily: fonts.medium },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timeText: { fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, ...tabular },
+  empty: { gap: 12, paddingTop: 2 },
+  tiles: { flexDirection: 'row', gap: 8 },
   places: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   placeBars: { flexDirection: 'row', gap: 3 },
-  place: { width: 7, height: 16, borderRadius: 3.5, backgroundColor: '#D7E2DC' },
-  placeOn: { backgroundColor: '#7AC665' },
+  place: { width: 3, height: 14, borderRadius: 2, backgroundColor: '#BCC5C0' },
+  placeOn: { backgroundColor: colors.ink },
 });

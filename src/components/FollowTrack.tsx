@@ -27,14 +27,14 @@ export function FollowTrack({ item, visited = false, big }: { item: FollowUp; vi
     <View accessible accessibilityLabel={`${steps.filter((s) => s.state === 'done').length} of ${steps.length} steps done${now ? `, next is ${now.label}` : ''}`} style={[styles.row, big ? styles.big : null]}>
       {steps.map((s, i) => {
         const look = s.state === 'done' ? styles.done : s.state === 'now' ? { backgroundColor: tones[item.tone].bg, borderColor: tones[item.tone].solid } : styles.next;
-        const ink = s.state === 'done' ? colors.onLeaf : s.state === 'now' ? tones[item.tone].fg : '#7C8983';
+        const ink = s.state === 'done' ? colors.onAct : s.state === 'now' ? tones[item.tone].fg : colors.faint;
         return (
           <View key={s.label} style={[styles.step, big ? styles.stepBig : null]}>
             {i > 0 ? <View style={[styles.link, { top: size / 2 - 1 }, big ? { left: '-50%', right: '50%', marginHorizontal: size / 2 } : styles.linkSmall, steps[i - 1].state === 'done' && s.state !== 'next' ? styles.linkOn : null]} /> : null}
             <View style={[styles.node, { width: size, height: size, borderRadius: size / 2 }, look]}>
-              <Line name={s.icon} size={big ? 20 : 13} color={ink} width={big ? 2 : 2.4} />
+              <Line name={s.icon} size={big ? 19 : 13} color={ink} width={big ? 1.7 : 2.2} />
             </View>
-            {big ? <Text maxFontSizeMultiplier={1.1} style={styles.label} color={s.state === 'next' ? '#6B7771' : colors.ink} center>{s.label}</Text> : null}
+            {big ? <Text maxFontSizeMultiplier={1.1} style={styles.label} color={s.state === 'next' ? colors.soft : colors.ink} center>{s.label}</Text> : null}
           </View>
         );
       })}
@@ -47,11 +47,11 @@ const styles = StyleSheet.create({
   big: { gap: 0, paddingTop: 4, paddingBottom: 4 },
   step: { alignItems: 'center' },
   stepBig: { flex: 1, gap: 6 },
-  node: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
-  done: { backgroundColor: colors.leaf, borderColor: colors.leaf },
-  next: { backgroundColor: '#F4F8F6', borderColor: '#DCE4E0' },
-  link: { position: 'absolute', height: 2, backgroundColor: '#D9E1DD' },
+  node: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.2 },
+  done: { backgroundColor: colors.act, borderColor: colors.act },
+  next: { backgroundColor: colors.white, borderColor: '#C3CBC7' },
+  link: { position: 'absolute', height: 1.5, backgroundColor: '#C3CBC7' },
   linkSmall: { width: 9, left: -9 },
-  linkOn: { backgroundColor: colors.leaf },
+  linkOn: { backgroundColor: colors.act },
   label: { fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 16 },
 });

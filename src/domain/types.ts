@@ -34,6 +34,20 @@ export interface Consent {
   at: number;
 }
 
+export type AgreementKey = 'test' | 'contact' | 'share';
+
+/** What the health worker did when they saw it another way than the app. */
+export type ReviewChoice = 'measure' | 'clinic' | 'supervisor';
+export type ReviewReason = 'unwell' | 'answers' | 'reading' | 'other';
+
+export interface Review {
+  choice: ReviewChoice;
+  reason: ReviewReason;
+  at: number;
+  /** The worker took it back. The record of it stays. */
+  undoneAt?: number;
+}
+
 export interface BpReading {
   systolic: number;
   diastolic: number;
@@ -72,6 +86,8 @@ export interface Visit {
   finishedAt?: number;
   status: VisitStatus;
   consent?: Consent;
+  /** The agreements as they were before each change. */
+  earlierConsents?: Consent[];
   danger?: Answer;
   answers: RiskAnswers;
   delay?: DelayReasons;
@@ -85,6 +101,8 @@ export interface Visit {
   bp: BpReading[];
   urine?: UrineResult;
   resultSeenAt?: number;
+  /** Where the health worker decided something else than the app, oldest first. */
+  reviews?: Review[];
 }
 
 export type BookingKind = 'urine' | 'bp' | 'clinic';

@@ -9,7 +9,7 @@ import { answerWords } from '../../../../i18n/phrases';
 import { useShort } from '../../../../hooks/useShort';
 import { replaceWith, toNextStep, withVisit } from '../../../../hooks/visitFlow';
 import { useApp } from '../../../../store';
-import { fonts, tones } from '../../../../theme';
+import { fonts, radius, tones } from '../../../../theme';
 
 /** The three signs in the spoken question, as pictures. */
 const signs: { icon: IconName; label: string }[] = [
@@ -37,7 +37,7 @@ export default withVisit(function Danger({ visit, person }) {
     <View style={styles.signs}>
       {signs.map((s) => (
         <View key={s.label} style={styles.sign}>
-          <Icon name={s.icon} size={42} />
+          <Icon name={s.icon} size={30} color={tones.red.fg} width={1.4} />
           <Text maxFontSizeMultiplier={1.2} style={styles.word} color={tones.red.fg} center>{s.label}</Text>
         </View>
       ))}
@@ -51,7 +51,7 @@ export default withVisit(function Danger({ visit, person }) {
       <VisitTop person={person} stage="Safety" />
       <Panel>
         {short ? null : pictures}
-        <Talk id="danger" />
+        <Talk id="danger" size={short ? 20 : 24} />
         <PlayButton ids={['danger']} />
         {short ? pictures : null}
       </Panel>
@@ -62,6 +62,6 @@ export default withVisit(function Danger({ visit, person }) {
 
 const styles = StyleSheet.create({
   signs: { flexDirection: 'row', gap: 8 },
-  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: '#FFF3F1', borderWidth: 1, borderColor: '#FBE0DC' },
+  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 7, borderRadius: radius.tile, paddingHorizontal: 6, paddingVertical: 13, backgroundColor: tones.red.bg },
   word: { fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 16 },
 });

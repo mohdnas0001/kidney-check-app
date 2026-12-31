@@ -48,7 +48,7 @@ export function ConfirmDialog() {
 }
 
 const styles = StyleSheet.create({
-  shade: { ...StyleSheet.absoluteFill, zIndex: 60, justifyContent: 'flex-end', padding: 16, backgroundColor: 'rgba(24,30,27,0.45)' },
-  card: { gap: 10, padding: 18, borderRadius: 30, backgroundColor: colors.bg, alignSelf: 'center', width: '100%', maxWidth: 440, ...shadowStrong },
+  shade: { ...StyleSheet.absoluteFill, zIndex: 60, justifyContent: 'flex-end', padding: 16, backgroundColor: 'rgba(16,20,19,0.5)' },
+  card: { gap: 10, padding: 18, borderRadius: 28, backgroundColor: colors.white, alignSelf: 'center', width: '100%', maxWidth: 440, ...shadowStrong },
   words: { gap: 6, paddingBottom: 6 },
 });

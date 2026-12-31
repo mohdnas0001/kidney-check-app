@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { tap } from '../services/haptics';
 
 const Moving = Animated.createAnimatedComponent(Pressable);
@@ -40,7 +40,7 @@ interface Props extends Omit<PressableProps, 'style' | 'children'> {
   shrink?: number;
 }
 
-/** Anything that can be pressed: it sinks a little under the finger, springs back, and gives a small vibration. */
+/** Anything that can be pressed: it sinks a little under the finger, comes back, and gives a small vibration. */
 export function Press({ style, children, onPress, onPressIn, onPressOut, ripple, round = 0, shrink = 0.97, ...rest }: Props) {
   const down = useSharedValue(0);
   const [width, setWidth] = useState(0);
@@ -56,7 +56,7 @@ export function Press({ style, children, onPress, onPressIn, onPressOut, ripple,
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        down.set(withSpring(0, { duration: 420, dampingRatio: 0.5 }));
+        down.set(withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) }));
         onPressOut?.(e);
       }}
       onPress={(e) => {

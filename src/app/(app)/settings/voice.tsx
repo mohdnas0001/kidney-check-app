@@ -6,13 +6,14 @@ import { Button, Card, Chip, Header, Hint, Note, Press, Screen, Text } from '../
 import { Line } from '../../../components/Icon';
 import { countdown } from '../../../domain/time';
 import { phraseGroups, phraseIds, phrases, type PhraseId } from '../../../i18n/phrases';
-import { voiceClips } from '../../../i18n/voiceClips';
+import { approvedClips } from '../../../i18n/voiceApproved';
+import { computerClips, voiceClips } from '../../../i18n/voiceClips';
 import { confirm } from '../../../services/confirm';
 import { success, warn } from '../../../services/haptics';
 import { keepRecording, removeRecording } from '../../../services/recordings';
 import { playPhrases, stopVoice, useVoice } from '../../../services/voice';
 import { useApp } from '../../../store';
-import { colors, fonts, radius } from '../../../theme';
+import { colors, fonts, radius, tones } from '../../../theme';
 
 const MAX_SECONDS = 40;
 
@@ -23,7 +24,7 @@ function Phrase({ id, open, onOpen, recording, onRecord, onStop, seconds }: {
   const playing = useVoice((s) => s.playing === id);
   const { deleteRecording, checkRecording } = useApp.getState();
   const shipped = voiceClips[id] !== undefined;
-  const status = saved ? (saved.checked ? { text: 'Checked', tone: 'green' as const } : { text: 'Recorded', tone: 'amber' as const }) : shipped ? { text: 'In the app', tone: 'green' as const } : { text: 'Missing', tone: 'grey' as const };
+  const status = saved ? (saved.checked ? { text: 'Checked', tone: 'green' as const } : { text: 'Recorded', tone: 'amber' as const }) : shipped ? (approvedClips.includes(id) ? { text: 'Checked', tone: 'green' as const } : { text: computerClips.includes(id) ? 'Computer voice' : 'Not checked', tone: 'amber' as const }) : { text: 'Missing', tone: 'grey' as const };
 
   const erase = () =>
     confirm('Delete this recording?', 'You can record it again at any time.', 'Delete', () => {
@@ -69,7 +70,7 @@ export default function VoiceStudio() {
   const saveRecording = useApp((s) => s.saveRecording);
 
   const done = phraseIds.filter((id) => recordings[id] || voiceClips[id] !== undefined).length;
-  const checked = phraseIds.filter((id) => recordings[id]?.checked || voiceClips[id] !== undefined).length;
+  const checked = phraseIds.filter((id) => recordings[id]?.checked || (!recordings[id] && voiceClips[id] !== undefined && approvedClips.includes(id))).length;
   const seconds = recording ? Math.floor(durationMillis / 1000) : 0;
 
   const start = async (id: PhraseId) => {
@@ -153,8 +154,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingBottom: 12 },
   grow: { flexGrow: 1 },
   full: { flexBasis: '100%' },
-  bin: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBDFDC' },
+  bin: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.red.bg },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  track: { height: 10, borderRadius: 5, backgroundColor: colors.track, overflow: 'hidden', marginTop: 10 },
-  fill: { height: 10, borderRadius: 5, backgroundColor: '#7AC665' },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden', marginTop: 10 },
+  fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },
 });

@@ -20,6 +20,9 @@ import { phrases, phraseIds } from '../src/i18n/phrases.ts';
 const folder = new URL('../assets/voice/', import.meta.url);
 const listFile = new URL('../src/i18n/voiceClips.ts', import.meta.url);
 const audioTypes = ['.mp3', '.m4a', '.wav'];
+/** Computer voices are saved as resultClinic.ai.mp3, so nobody can take them for a person. */
+const AI = '.ai';
+const phraseOf = (name) => (name.endsWith(AI) ? name.slice(0, -AI.length) : name);
 
 const stop = (message) => {
   console.error(message);
@@ -30,11 +33,12 @@ const stop = (message) => {
 async function findRecordings() {
   const files = (await readdir(folder)).sort().map((file) => parse(file));
   const audio = files.filter((file) => audioTypes.includes(file.ext));
-  const unknown = audio.filter((file) => !phraseIds.includes(file.name));
+  const unknown = audio.filter((file) => !phraseIds.includes(phraseOf(file.name)));
   if (unknown.length > 0) {
     stop(`These files do not match a phrase: ${unknown.map((f) => f.base).join(', ')}.\nUse these names: ${phraseIds.join(', ')}`);
   }
-  return new Map(audio.map((file) => [file.name, file.base]));
+  // A person's recording wins from a computer voice.
+  return new Map(audio.sort((a, b) => Number(b.name.endsWith(AI)) - Number(a.name.endsWith(AI))).map((file) => [phraseOf(file.name), file.base]));
 }
 
 async function makeRecording(id, key, voice) {
@@ -47,21 +51,25 @@ async function makeRecording(id, key, voice) {
   if (!response.ok) {
     stop(`ElevenLabs refused "${id}" (${response.status}): ${(await response.text()).slice(0, 300)}\nRecordings made so far are kept. Run this again to continue.`);
   }
-  await writeFile(new URL(`${id}.mp3`, folder), Buffer.from(await response.arrayBuffer()));
+  await writeFile(new URL(`${id}${AI}.mp3`, folder), Buffer.from(await response.arrayBuffer()));
 }
 
 async function link(recordings) {
   const lines = phraseIds.filter((id) => recordings.has(id)).map((id) => `  ${id}: require('../../assets/voice/${recordings.get(id)}'),\n`);
+  const computer = phraseIds.filter((id) => recordings.get(id)?.includes(`${AI}.`)).map((id) => `'${id}'`);
   await writeFile(
     listFile,
     `/**
  * Hausa recordings that ship inside the app.
  * Written by \`npm run voice\`. Do not edit by hand.
- * A Hausa speaker must approve each recording before the app is used with real people.
+ * A Hausa speaker must approve each recording before the app is used with real people. See voiceApproved.ts.
  */
 import type { PhraseId } from './phrases';
 
 export const voiceClips: Partial<Record<PhraseId, number>> = {${lines.length > 0 ? `\n${lines.join('')}` : ''}};
+
+/** These were made by a computer voice. The app says so when it plays them. */
+export const computerClips: readonly PhraseId[] = [${computer.join(', ')}];
 `,
   );
 }

@@ -25,6 +25,8 @@ describe('blood pressure', () => {
     expect(bpStep([bp(186, 112)])).toBe('restAndRepeat');
     expect(bpStep([bp(186, 112), bp(150, 95)])).toBe('done');
     expect(bpStep([bp(186, 112), bp(182, 100)])).toBe('emergency');
+    expect(bpStep([bp(148, 92), bp(186, 112)])).toBe('restAndRepeat');
+    expect(bpStep([bp(186, 112), bp(150, 95), bp(184, 100)])).toBe('emergency');
   });
 });
 
@@ -87,6 +89,21 @@ describe('result plan', () => {
 
   it('needs nothing when both are normal', () => {
     expect(planResult({ bp: [bp(120, 80)], urine: urine(1) })).toMatchObject({ level: 'normal', actions: [] });
+  });
+
+  it('lets the health worker add the clinic, and take that back', () => {
+    const ask = { choice: 'clinic', reason: 'unwell', at: now } as const;
+    const tests = { bp: [bp(120, 80)], urine: urine(1) };
+    const added = planResult({ ...tests, reviews: [ask] });
+    expect(added.level).toBe('clinic');
+    expect(added.actions.map((a) => a.kind)).toEqual(['clinic']);
+    expect(planResult({ ...tests, reviews: [{ ...ask, undoneAt: now }] }).actions).toEqual([]);
+    expect(planResult({ bp: [], urine: urine(84), reviews: [ask] }).actions).toHaveLength(1);
+  });
+
+  it('never drops what the limits ask for', () => {
+    const plan = planResult({ bp: [bp(148, 92)], urine: urine(8.4), reviews: [{ choice: 'clinic', reason: 'other', at: now }] });
+    expect(plan.actions.map((a) => a.kind)).toEqual(['clinic', 'urine', 'bp']);
   });
 
   it('offers working days only', () => {

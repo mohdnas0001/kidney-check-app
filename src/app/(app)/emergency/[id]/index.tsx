@@ -43,8 +43,8 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
     >
       <StatusBar style="light" />
       <View style={styles.top}>
-        <View style={styles.mark}><Pulse size={84} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={52} /></View></Pulse></View>
-        <Text accessibilityRole="header" color="#FFFFFF" variant="title" style={styles.title}>Send to hospital now</Text>
+        <View style={styles.mark}><Pulse size={68} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={34} color={colors.redDeep} /></View></Pulse></View>
+        <Text accessibilityRole="header" color="#FFFFFF" variant="display" style={styles.title}>Send to hospital now</Text>
         <Text color="#FFFFFF" style={styles.sub}>{`Stop all other tests. Stay with ${firstName(person)} until the car leaves.`}</Text>
       </View>
       <Panel>
@@ -62,11 +62,11 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { gap: 8, paddingTop: 26, paddingBottom: 6, paddingHorizontal: 6, alignItems: 'center' },
-  mark: { paddingBottom: 20 },
-  sign: { width: 84, height: 84, borderRadius: 30, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 35, lineHeight: 41, letterSpacing: -1, textAlign: 'center' },
-  sub: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
-  call: { minHeight: 66 },
+  top: { gap: 8, paddingTop: 30, paddingBottom: 12, paddingHorizontal: 4 },
+  mark: { paddingBottom: 22, paddingLeft: 10 },
+  sign: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 40, lineHeight: 44, letterSpacing: -1.6 },
+  sub: { fontSize: 17, lineHeight: 24 },
+  call: { minHeight: 64 },
   reason: { gap: 4 },
 });

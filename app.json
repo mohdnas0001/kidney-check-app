@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#E9F5EF",
+    "backgroundColor": "#F5F6F5",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kidneycheck.app"
@@ -19,7 +19,7 @@
         "android.permission.SCHEDULE_EXACT_ALARM"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#8ED27A",
+        "backgroundColor": "#101413",
         "backgroundImage": "./assets/android-icon-background.png",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -62,7 +62,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#2F8033",
+          "color": "#1D5A49",
           "defaultChannel": "today"
         }
       ],
@@ -73,7 +73,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#E9F5EF"
+          "backgroundColor": "#F5F6F5"
         }
       ],
       "expo-asset"

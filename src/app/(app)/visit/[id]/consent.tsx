@@ -60,6 +60,7 @@ export default withVisit(function Consent({ visit, person }) {
           </Cell>
         ))}
       </Card>
+      {refused || contact === false ? null : <Note>They can say no, or change an answer later on their person page. It never changes their care.</Note>}
       {refused ? <Note tone="red">Without the first agreement nothing is tested and nothing is kept.</Note> : null}
       {contact === false && !refused ? <Note tone="amber">We will not call or send messages. Write the dates on the card.</Note> : null}
     </Screen>

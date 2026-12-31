@@ -51,6 +51,9 @@ export const weekday = (at: number) => DAYS[new Date(at).getDay()];
 
 export const longDate = (at: number) => `${weekday(at)} ${dayMonth(at)}`;
 
+/** Short enough for the large words at the top of a small phone. */
+export const headDate = (at: number) => `${weekday(at)} ${shortDate(at)}`;
+
 export const fullDate = (at: number) => `${longDate(at)} ${new Date(at).getFullYear()}`;
 
 /** 272000 becomes "4:32". Never goes below zero. */

@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Toggle } from '../../../../components/form';
-import { Orb } from '../../../../components/Orb';
+import { Line } from '../../../../components/Icon';
 import { firstName } from '../../../../components/person';
-import { Pulse } from '../../../../components/Pulse';
 import { Button, Card, go, Row, Screen, Text } from '../../../../components/ui';
 import { bookingLabel } from '../../../../domain/rules';
 import { longDate } from '../../../../domain/time';
 import { toQueue, withVisit } from '../../../../hooks/visitFlow';
-import { colors } from '../../../../theme';
+import { colors, tones } from '../../../../theme';
 import { isOffline, useApp } from '../../../../store';
 
 export default withVisit(function Finished({ visit, person }) {
@@ -23,11 +22,9 @@ export default withVisit(function Finished({ visit, person }) {
   return (
     <Screen footer={<Button title="Next person" onPress={toQueue} />}>
       <View style={styles.top}>
-        <Animated.View entering={ZoomIn.springify().damping(12)}>
-          <Pulse size={104} color={colors.leaf}><Orb size={104} icon="check" iconSize={50} /></Pulse>
-        </Animated.View>
-        <Text variant="title" center>{booked.length > 0 ? `${firstName(person)} is booked` : `${firstName(person)} is finished`}</Text>
-        <Text color={colors.soft} center>{offline ? 'Saved on this phone. It will be sent when there is internet.' : 'Saved on this phone. It goes to the clinic by itself.'}</Text>
+        <Animated.View entering={ZoomIn.duration(260)} style={styles.sign}><Line name="check" size={30} color={colors.white} width={2} /></Animated.View>
+        <Text accessibilityRole="header" variant="display">{booked.length > 0 ? `${firstName(person)} is booked` : `${firstName(person)} is finished`}</Text>
+        <Text color={colors.soft}>{offline ? 'Saved on this phone. It will be sent when there is internet.' : 'Saved on this phone. It goes to the clinic by itself.'}</Text>
       </View>
       {booked.length > 0 ? (
         <>
@@ -48,5 +45,6 @@ export default withVisit(function Finished({ visit, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'center', gap: 12, paddingTop: 34, paddingBottom: 8, paddingHorizontal: 10 },
+  top: { gap: 12, paddingTop: 28, paddingBottom: 12, paddingHorizontal: 2 },
+  sign: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.green.fg },
 });

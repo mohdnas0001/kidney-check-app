@@ -9,6 +9,8 @@ import {
   type Appointment,
   type BookingKind,
   type BpReading,
+  type ReviewChoice,
+  type ReviewReason,
   type RiskAnswers,
   type UrineResult,
   type UrineSample,
@@ -54,7 +56,7 @@ export function bpStep(readings: readonly BpReading[]): BpStep {
   const last = readings.at(-1);
   if (!last) return 'measure';
   if (classifyBp(last) !== 'veryHigh') return 'done';
-  return readings.length >= 2 ? 'emergency' : 'restAndRepeat';
+  return readings.filter((r) => classifyBp(r) === 'veryHigh').length >= 2 ? 'emergency' : 'restAndRepeat';
 }
 
 export const toMgPerMmol = (value: number, unit: UrineUnit) =>
@@ -114,8 +116,14 @@ export interface ResultPlan {
   actions: NextAction[];
 }
 
-/** Turns the finished tests of a visit into the bookings the person needs. */
-export function planResult(visit: Pick<Visit, 'bp' | 'urine' | 'delay'>): ResultPlan {
+/** True when the health worker asked for the clinic, whatever the tests say. */
+export const workerWantsClinic = (visit: Pick<Visit, 'reviews'>) => !!visit.reviews?.some((r) => r.choice === 'clinic' && !r.undoneAt);
+
+/**
+ * Turns the finished tests of a visit into the bookings the person needs.
+ * The health worker can always add care. Nothing in the app takes away care that a limit asks for.
+ */
+export function planResult(visit: Pick<Visit, 'bp' | 'urine' | 'delay' | 'reviews'>): ResultPlan {
   const actions: NextAction[] = [];
   let clinicForUrine = false;
 
@@ -156,6 +164,10 @@ export function planResult(visit: Pick<Visit, 'bp' | 'urine' | 'delay'>): Result
     });
   }
 
+  if (!clinicForUrine && workerWantsClinic(visit)) {
+    actions.unshift({ kind: 'clinic', title: 'Clinic visit you asked for', detail: 'Added by you, not by the limits', afterDays: 1 });
+    return { level: 'clinic', phrase: 'resultClinic', actions };
+  }
   if (clinicForUrine) return { level: 'clinic', phrase: 'resultClinic', actions };
   if (actions.length > 0) return { level: 'repeat', phrase: 'resultRepeat', actions };
   return { level: 'normal', phrase: 'resultNormal', actions };
@@ -168,7 +180,20 @@ export function sampleFor(visit: Pick<Visit, 'kind'>): UrineSample {
 export const bookingLabel: Record<BookingKind, string> = {
   urine: 'Early-morning urine test',
   bp: 'Blood pressure recheck',
-  clinic: 'Clinic visit for the urine result',
+  clinic: 'Clinic visit',
+};
+
+export const reviewChoices: Record<ReviewChoice, string> = {
+  measure: 'Measure the blood pressure again',
+  clinic: 'Book the clinic as well',
+  supervisor: 'Ask my supervisor first',
+};
+
+export const reviewReasons: Record<ReviewReason, string> = {
+  unwell: 'The person looks or feels unwell',
+  answers: 'Because of the health answers',
+  reading: 'A reading may be wrong',
+  other: 'Another reason',
 };
 
 /** The text message never says why the person is coming. */

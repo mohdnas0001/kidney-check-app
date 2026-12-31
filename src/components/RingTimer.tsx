@@ -1,14 +1,26 @@
-import { useEffect, useId } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { countdown } from '../domain/time';
 import { useNow } from '../hooks/useNow';
 import { colors, fonts, tabular, tones } from '../theme';
 import { Icon, Line, type IconName } from './Icon';
 import { Panel, Text } from './ui';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const TICKS = 60;
+
+/** The marks from `from` to `to` around a circle, starting at the top. */
+function marks(size: number, inner: number, outer: number, from: number, to: number): string {
+  const c = size / 2;
+  let d = '';
+  for (let i = from; i < to; i++) {
+    const a = (i / TICKS) * 2 * Math.PI - Math.PI / 2;
+    const [x, y] = [Math.cos(a), Math.sin(a)];
+    d += `M${(c + x * inner).toFixed(1)} ${(c + y * inner).toFixed(1)}L${(c + x * outer).toFixed(1)} ${(c + y * outer).toFixed(1)}`;
+  }
+  return d;
+}
 
 interface Props {
   label: string;
@@ -20,49 +32,39 @@ interface Props {
   doneText?: string;
 }
 
+/** Sixty fine marks, like an instrument. They go quiet one by one as the time runs out. */
 export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' }: Props) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const now = useNow();
   // The shared clock can be a moment behind, so a new timer never shows more than its full time.
   const left = Math.min(length, Math.max(0, endsAt - now));
   const done = left === 0;
-  const size = big ? 212 : 136;
-  const width = big ? 13 : 10;
-  const r = size / 2 - width;
-  const around = 2 * Math.PI * r;
-  // Sixty small marks inside the ring, like a clock.
-  const marks = 2 * Math.PI * (r - width - 3);
-  const share = useSharedValue(Math.min(1, left / length));
+  const size = big ? 216 : 138;
+  const outer = size / 2 - 9;
+  const inner = outer - (big ? 15 : 10);
+  const gone = Math.min(TICKS, Math.round((1 - left / length) * TICKS));
+  const share = useSharedValue(1 - Math.min(1, left / length));
 
   useEffect(() => {
-    share.value = withTiming(Math.min(1, left / length), { duration: 950, easing: Easing.linear });
+    share.value = withTiming(1 - Math.min(1, left / length), { duration: 950, easing: Easing.linear });
   }, [left, length, share]);
-  const ring = useAnimatedProps(() => ({ strokeDashoffset: around * (1 - share.value) }));
+  const hand = useAnimatedStyle(() => ({ transform: [{ rotate: `${share.value * 360}deg` }] }));
+  const width = big ? 2 : 1.7;
 
   return (
     <Panel style={styles.panel}>
       <View accessibilityRole="timer" accessibilityLabel={`${label}, ${done ? doneText : `${countdown(left)} left`}`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <Svg width={size} height={size} style={styles.svg}>
-          <Defs>
-            <LinearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#B4E5A4" />
-              <Stop offset="1" stopColor="#4FA640" />
-            </LinearGradient>
-          </Defs>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={done ? tones.green.solid : '#E4ECE8'} strokeWidth={width} fill={done ? tones.green.bg : 'none'} />
-          {done ? null : <Circle cx={size / 2} cy={size / 2} r={r - width - 3} fill="none" stroke="#B9C7C0" strokeWidth={5} strokeDasharray={[1.4, marks / 60 - 1.4]} />}
-          {done ? null : (
-            <AnimatedCircle
-              cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${id}-ring)`} strokeWidth={width} strokeLinecap="round"
-              strokeDasharray={[around, around]} animatedProps={ring}
-            />
-          )}
-        </Svg>
-        {done ? <View><Line name="check" size={big ? 44 : 30} color={tones.green.fg} width={2.8} /></View> : null}
+        <View style={StyleSheet.absoluteFill}>
+          <Svg width={size} height={size}>
+            <Path d={marks(size, inner, outer, 0, TICKS)} stroke={done ? tones.green.solid : '#CDD4D0'} strokeWidth={width} strokeLinecap="round" />
+            {done ? null : <Path d={marks(size, inner, outer, gone, TICKS)} stroke={colors.ink} strokeWidth={width} strokeLinecap="round" />}
+          </Svg>
+        </View>
+        {done ? null : <Animated.View pointerEvents="none" style={[styles.hand, hand]}><View style={styles.point} /></Animated.View>}
+        {done ? <View><Line name="check" size={big ? 40 : 28} color={tones.green.fg} width={1.8} /></View> : null}
         <Text maxFontSizeMultiplier={1.1} color={done ? tones.green.fg : colors.ink} style={[styles.time, big ? styles.timeBig : null, done ? styles.done : null]}>{done ? doneText : countdown(left)}</Text>
       </View>
       <View style={styles.label}>
-        <Icon name={icon} size={26} />
+        <Icon name={icon} size={20} />
         <Text variant="strong">{label}</Text>
       </View>
     </Panel>
@@ -70,10 +72,11 @@ export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' 
 }
 
 const styles = StyleSheet.create({
-  panel: { flex: 1, alignItems: 'center', gap: 12, paddingHorizontal: 8, paddingVertical: 18 },
-  svg: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
-  time: { fontFamily: fonts.headBold, fontSize: 29, lineHeight: 35, letterSpacing: -0.6, ...tabular },
-  timeBig: { fontSize: 50, lineHeight: 58, letterSpacing: -1.4 },
+  panel: { flex: 1, alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 16 },
+  hand: { ...StyleSheet.absoluteFill, alignItems: 'center' },
+  point: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.pine },
+  time: { fontFamily: fonts.head, fontSize: 30, lineHeight: 36, letterSpacing: -1, ...tabular },
+  timeBig: { fontSize: 52, lineHeight: 60, letterSpacing: -2.2 },
   done: { fontFamily: fonts.semi, fontSize: 16, lineHeight: 21, letterSpacing: 0 },
   label: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

@@ -19,6 +19,8 @@ export default withVisit(function BloodPressure({ visit, person }) {
   const addBp = useApp((s) => s.addBp);
 
   const second = visit.bp.length > 0;
+  // Two very high readings are an emergency, so the words change after the first one.
+  const wasVeryHigh = visit.bp.some((r) => classifyBp(r) === 'veryHigh');
   const resting = visit.restEndsAt !== undefined && now < visit.restEndsAt;
   const reading = { systolic: Number(top), diastolic: Number(low) };
   const full = top.length >= 2 && low.length >= 2;
@@ -33,10 +35,10 @@ export default withVisit(function BloodPressure({ visit, person }) {
     else replaceWith(`/emergency/${result}`);
   };
 
-  const button = outcome === 'veryHigh' ? (second ? 'Save and send to hospital' : 'Save and rest again') : 'Save reading';
+  const button = outcome === 'veryHigh' ? (wasVeryHigh ? 'Save and send to hospital' : 'Save and rest again') : 'Save reading';
   return (
     <Screen still={2} footer={<Button title={resting ? `Rest first, ${countdown((visit.restEndsAt ?? now) - now)} left` : button} kind={outcome === 'veryHigh' ? 'red' : 'main'} disabled={!possible || resting} onPress={save} />}>
-      <Header title={second ? 'Second reading' : 'Blood pressure'} back="/queue" />
+      <Header title={wasVeryHigh ? 'Second reading' : second ? 'Measure again' : 'Blood pressure'} back="/queue" />
       <VisitTop person={person} stage="Tests" share={0.6} sub={resting ? 'Still resting' : 'Rested for 5 minutes'} />
       <Card title="Reading" right={<Chip>mmHg</Chip>} pad={12}>
         <View style={styles.numbers}>
@@ -46,7 +48,7 @@ export default withVisit(function BloodPressure({ visit, person }) {
         <View style={styles.scale}><BpScale reading={possible ? reading : null} /></View>
       </Card>
       {full && !possible ? <Note tone="red">Check these numbers. The top number must be higher than the bottom one, and both must be possible readings.</Note> : null}
-      {outcome === 'veryHigh' ? <Note tone="red">{second ? 'Still very high after the rest. This person needs the hospital now.' : 'Very high. Rest for five more minutes and measure again.'}</Note> : null}
+      {outcome === 'veryHigh' ? <Note tone="red">{wasVeryHigh ? 'Still very high after the rest. This person needs the hospital now.' : 'Very high. Rest for five more minutes and measure again.'}</Note> : null}
       {outcome === 'raised' ? <Note tone="amber">Raised. Book the clinic and a recheck on another day.</Note> : null}
       {outcome === 'normal' ? <Note tone="green">No blood pressure action needed today.</Note> : null}
       <Card title="While you measure" pad={12}><SeatedChecks /></Card>

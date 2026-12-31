@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { Person } from '../domain/types';
-import { colors, fonts, shadow } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { EASE } from './Motion';
 import { ageText } from './person';
 import { Avatar, Text } from './ui';
@@ -19,7 +19,7 @@ function Part({ label, state, share }: { label: Stage; state: 'done' | 'now' | '
   return (
     <View style={[styles.part, label === 'Questions' ? styles.partWide : null]}>
       <View style={styles.bar}><Animated.View style={[styles.fill, fill]} /></View>
-      <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[styles.label, state === 'now' ? styles.now : null]} color={state === 'next' ? '#6B7771' : state === 'now' ? colors.ink : colors.leafInk}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[styles.label, state === 'now' ? styles.now : null]} color={state === 'now' ? colors.ink : colors.soft}>{label}</Text>
     </View>
   );
 }
@@ -38,7 +38,7 @@ export function VisitTop({ person, stage, share = 0.5, sub }: Props) {
   return (
     <View style={styles.panel}>
       <View style={styles.who}>
-        <Avatar name={person.name} size={48} />
+        <Avatar name={person.name} size={44} />
         <View style={styles.words}>
           <Text variant="section" numberOfLines={1}>{person.name}</Text>
           <Text variant="small">{sub ?? ageText(person)}</Text>
@@ -53,16 +53,16 @@ export function VisitTop({ person, stage, share = 0.5, sub }: Props) {
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: 'rgba(255,255,255,0.72)', borderRadius: 28, borderWidth: 1.5, borderColor: colors.white, padding: 11, gap: 12, ...shadow },
+  panel: { backgroundColor: colors.white, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 12, gap: 13 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   words: { flex: 1, minWidth: 0 },
-  code: { borderRadius: 11, borderWidth: 1, borderColor: '#D3DFD9', backgroundColor: '#FFFFFF', paddingHorizontal: 9, paddingVertical: 5 },
+  code: { borderRadius: 8, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 8, paddingVertical: 4 },
   codeText: { fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 16, letterSpacing: 0.2 },
   parts: { flexDirection: 'row', gap: 5, paddingHorizontal: 2 },
   part: { flex: 1, minWidth: 0, gap: 5 },
   partWide: { flex: 1.32 },
-  bar: { height: 6, borderRadius: 3, backgroundColor: '#DCE8E2', overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: '#5DB14B' },
+  bar: { height: 3, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
+  fill: { height: 3, borderRadius: 2, backgroundColor: colors.ink },
   label: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 },
   now: { fontFamily: fonts.semi },
 });

@@ -8,8 +8,8 @@ import { needsBp, needsUrine, timerLengths } from '../domain/flow';
 import { bpStep, isDanger, sampleFor, toMgPerMmol } from '../domain/rules';
 import { startOfDay } from '../domain/time';
 import type {
-  AppNotification, Appointment, Barriers, BookingKind, BpReading, Consent, ContactAttempt, DelayReasons, Emergency,
-  EmergencyReason, NotificationSettings, OutboxItem, Person, RiskAnswers, Settings, Supplies, SyncKind, UrineUnit, Visit, VisitKind, Answer,
+  AgreementKey, AppNotification, Appointment, Barriers, BookingKind, BpReading, Consent, ContactAttempt, DelayReasons, Emergency,
+  EmergencyReason, NotificationSettings, OutboxItem, Person, Review, RiskAnswers, Settings, Supplies, SyncKind, UrineUnit, Visit, VisitKind, Answer,
 } from '../domain/types';
 import type { PhraseId } from '../i18n/phrases';
 import { readToken } from '../services/secure';
@@ -95,6 +95,10 @@ export interface AppState extends Records {
   addPerson(input: NewPerson): Person;
   openVisit(personId: string, appointmentId?: string): string;
   setConsent(visitId: string, consent: Omit<Consent, 'at'>): void;
+  /** Changes one agreement at any time after it was given. */
+  changeAgreement(personId: string, key: AgreementKey, value: boolean): void;
+  addReview(visitId: string, review: Omit<Review, 'at' | 'undoneAt'>): void;
+  undoReviews(visitId: string): void;
   stopVisit(visitId: string): void;
   setDanger(visitId: string, answer: Answer): string | null;
   setAnswer(visitId: string, answers: RiskAnswers): void;
@@ -149,6 +153,10 @@ const empty = {
   supplies: { urineTests: 0, cups: 0, cards: 0 }, outbox: [], lastSyncAt: null, syncing: false,
   notifications: [], banners: [],
 } satisfies Partial<AppState>;
+
+/** The latest visit where this person was asked for agreement. */
+export const lastConsent = (visits: readonly Visit[], personId: string): Visit | undefined =>
+  visits.filter((v) => v.personId === personId && v.consent).sort((a, b) => b.startedAt - a.startedAt)[0];
 
 const visitKindFor: Record<BookingKind, VisitKind> = { urine: 'urineRepeat', bp: 'bpRecheck', clinic: 'first' };
 
@@ -272,7 +280,7 @@ export const useApp = create<AppState>()(
           if (already) return already.id;
           const appointment = s.appointments.find((a) => a.id === appointmentId);
           const person = s.people.find((p) => p.id === personId);
-          const previous = s.visits.filter((v) => v.personId === personId && v.consent?.test).sort((a, b) => b.startedAt - a.startedAt)[0];
+          const agreed = lastConsent(s.visits, personId)?.consent;
           const visit: Visit = {
             id: newId(),
             personId,
@@ -281,8 +289,8 @@ export const useApp = create<AppState>()(
             place: placeName(),
             startedAt: Date.now(),
             status: 'open',
-            // A return visit keeps the agreement and the answers from the first one.
-            consent: appointment ? previous?.consent : undefined,
+            // A return visit keeps the agreement and the answers from the first one. After a no the app asks again.
+            consent: appointment && agreed?.test ? agreed : undefined,
             answers: appointment ? (person?.answers ?? {}) : {},
             bp: [],
           };
@@ -292,6 +300,25 @@ export const useApp = create<AppState>()(
         },
 
         setConsent: (visitId, consent) => patchVisit(visitId, { consent: { ...consent, at: Date.now() } }),
+
+        changeAgreement: (personId, key, value) => {
+          const visit = lastConsent(get().visits, personId);
+          if (!visit?.consent || visit.consent[key] === value) return;
+          const at = Date.now();
+          patchVisit(visit.id, { consent: { ...visit.consent, [key]: value, at }, earlierConsents: [...(visit.earlierConsents ?? []), visit.consent] });
+          if (key === 'contact') {
+            for (const a of get().appointments) if (a.personId === personId && a.status === 'booked') patchAppointment(a.id, { noContact: !value });
+          }
+          // Without the first agreement no test goes on.
+          if (key === 'test' && !value && visit.status === 'open') patchVisit(visit.id, { status: 'stopped', finishedAt: at });
+        },
+
+        addReview: (visitId, review) => patchVisit(visitId, { reviews: [...(visitById(visitId).reviews ?? []), { ...review, at: Date.now() }] }),
+
+        undoReviews: (visitId) => {
+          const at = Date.now();
+          patchVisit(visitId, { reviews: visitById(visitId).reviews?.map((r) => (r.undoneAt ? r : { ...r, undoneAt: at })) });
+        },
 
         stopVisit: (visitId) => {
           const visit = visitById(visitId);

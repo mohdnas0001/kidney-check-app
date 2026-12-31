@@ -10,7 +10,7 @@ import type { ContactAttempt, ContactResult } from '../../../../domain/types';
 import { useNow } from '../../../../hooks/useNow';
 import { callNumber } from '../../../../services/phone';
 import { useApp, usePerson } from '../../../../store';
-import { colors } from '../../../../theme';
+import { colors, tones } from '../../../../theme';
 
 const words: Record<ContactResult, string> = {
   willCome: 'said yes to a new date', noAnswer: 'no answer', phoneOff: 'the phone was off', wrongNumber: 'wrong number',
@@ -75,7 +75,7 @@ export default function History() {
       {appointment.handedToSupervisor ? <Note>Your supervisor has this follow-up now.</Note> : null}
       {mine.length > 0 || missed ? (
         <Card title="What has happened" pad={14}>
-          {mine.map((c, i) => <Event key={c.id} last={missedAt === undefined && i === mine.length - 1} title={describe(c)} sub={`${longDate(c.at)}, ${clock(c.at)}${c.note ? `. ${c.note}` : ''}`} color={c.result === 'willCome' ? '#5DB14B' : '#F0A42B'} />)}
+          {mine.map((c, i) => <Event key={c.id} last={missedAt === undefined && i === mine.length - 1} title={describe(c)} sub={`${longDate(c.at)}, ${clock(c.at)}${c.note ? `. ${c.note}` : ''}`} color={c.result === 'willCome' ? tones.green.solid : tones.amber.solid} />)}
           {missedAt !== undefined ? <Event title="Missed the visit" sub={longDate(missedAt)} color={colors.red} last /> : null}
         </Card>
       ) : null}
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   event: { flexDirection: 'row', gap: 14 },
   rail: { alignItems: 'center', width: 14 },
   point: { width: 14, height: 14, borderRadius: 7, marginTop: 4 },
-  line: { flex: 1, width: 2, backgroundColor: '#D5DCD8' },
+  line: { flex: 1, width: 2, backgroundColor: colors.line },
   words: { flex: 1, minWidth: 0 },
   gap: { paddingBottom: 16 },
 });

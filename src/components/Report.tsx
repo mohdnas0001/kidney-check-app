@@ -1,24 +1,28 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
-import { radius, reports, shadow, tones, type Report as Tone } from '../theme';
-import { Bubble } from './Bubble';
-import type { IconName, LineName } from './Icon';
+import { fonts, radius, tones, type Report as Tone } from '../theme';
+import { Line, type LineName } from './Icon';
 import { Text } from './ui';
 
-/** A light panel with the answer of the screen, and a glass ball that carries its sign. */
-export function Report({ title, sub, tone = 'green', mark, icon }: { title: string; sub: string; tone?: Tone; mark?: LineName; icon?: IconName }) {
+const signs: Record<Tone, LineName> = { green: 'check', amber: 'mark', red: 'mark' };
+
+/** The answer of the screen. The sign and the words say the same as the colour, so nobody needs to see the colour. */
+export function Report({ title, sub, tone = 'green', mark }: { title: string; sub: string; tone?: Tone; mark?: LineName }) {
+  const t = tones[tone];
   return (
-    <LinearGradient colors={reports[tone]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.panel}>
+    <View style={[styles.panel, { backgroundColor: t.bg }]}>
       <View style={styles.words}>
-        <Text variant="screen">{title}</Text>
-        <Text variant="small" color={tones[tone].fg}>{sub}</Text>
+        <Text color={t.fg} style={styles.title}>{title}</Text>
+        <Text color={t.fg} style={styles.sub}>{sub}</Text>
       </View>
-      <Bubble size={56} tone={tone} mark={mark} icon={icon} halo={1.6} />
-    </LinearGradient>
+      <View style={[styles.sign, { backgroundColor: t.fg }]}><Line name={mark ?? signs[tone]} size={20} color="#FFFFFF" width={2.2} /></View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: radius.card, borderWidth: 1.5, borderColor: '#FFFFFF', paddingLeft: 20, paddingRight: 12, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow },
-  words: { flex: 1, minWidth: 0, gap: 3 },
+  panel: { borderRadius: radius.card, paddingLeft: 18, paddingRight: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+  words: { flex: 1, minWidth: 0, gap: 4 },
+  title: { fontFamily: fonts.head, fontSize: 25, lineHeight: 30, letterSpacing: -0.8 },
+  sub: { fontSize: 14.5, lineHeight: 20 },
+  sign: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });

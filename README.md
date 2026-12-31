@@ -45,6 +45,7 @@ Two switches in **Settings, For the demo** help when you present:
 | Start of day | Choose the place, check the equipment and the emergency contact |
 | Queue | Up to 4 people open at once. The app always shows who needs you next |
 | Visit | Agreement, danger check, health questions, blood pressure, urine test, result, booking, card with a QR code |
+| Reasons | Each result shows the number next to its limit, what was not tested, and a way for the health worker to decide something else |
 | Emergency | Call the doctor, words to read out, handover, and a check that the person arrived |
 | Follow-up | Missed, due and coming visits, with calls and home visits recorded |
 | Today | Totals, records not sent, and what is left before going home |
@@ -69,11 +70,13 @@ The app plays the first one it finds: a recording made on this phone, a recordin
 
 1. **In the app:** Settings, Hausa voice, then record each phrase. These stay on that phone.
 2. **From files:** put recordings in `assets/voice`, named after the phrase (for example `resultClinic.m4a`), then run `npm run voice -- --link`.
-3. **From ElevenLabs:** their Eleven v4 model [lists Hausa](https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support.md).
+3. **From a computer voice:** the Eleven v4 model of ElevenLabs [lists Hausa](https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support.md).
 
    ```sh
    ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run voice
    ```
+
+Computer voices are saved as `resultClinic.ai.mp3`, and the app says "Computer voice" while it plays them. After a Hausa-speaking health worker approves a recording, add its phrase to `src/i18n/voiceApproved.ts`. Until then Settings shows it as not checked.
 
 Keep the key on your computer. Never put it in the app or in this repository. The phrases are in `src/i18n/phrases.ts`.
 
@@ -84,8 +87,9 @@ Everything the app needs from a server is the `Api` interface in `src/api/types.
 ```
 src/
   app/          screens (Expo Router)
-  components/   buttons, cards, icons, timers, and Bubble (the glass ball of the logo)
-  domain/       medical rules, visit steps, follow-up, alerts (no phone code, all tested)
+  theme.ts      colours, type and shapes. theme.test.ts checks that every pair is easy to read
+  components/   buttons, cards, line icons, timers, result scales and the logo
+  domain/       medical rules, the words that explain them, visit steps, follow-up, alerts (no phone code, all tested)
   api/          server interface, mock server, made-up people
   services/     alerts, voice, PIN, fingerprint, sign-in
   store/        records on the phone
@@ -100,6 +104,10 @@ npm run typecheck
 npm run lint
 ```
 
+## Rules it follows
+
+Fixed limits give every result. No AI takes part in it. [docs/health-guidelines.md](docs/health-guidelines.md) lists the guidelines for health apps and for AI in health, what the app does for each one, and what people still have to do.
+
 ## Before real patients
 
 - [ ] The clinical lead approves every limit in `src/domain/rules.ts`.
@@ -109,4 +117,4 @@ npm run lint
 - [ ] "Lost phone" really locks and clears the phone from the server.
 - [ ] Remove the demo account, the demo card in Settings, and the made-up people.
 - [ ] Test on the cheap Android phones the workers will carry, in sunlight and without internet.
-- [ ] Approval from the health authorities, including data protection.
+- [ ] Approval from the health authorities, including data protection. The list is in [docs/health-guidelines.md](docs/health-guidelines.md).

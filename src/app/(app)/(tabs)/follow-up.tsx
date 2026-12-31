@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FollowTrack } from '../../../components/FollowTrack';
-import { HeaderActions } from '../../../components/HeaderActions';
+import { MainBar } from '../../../components/HeaderActions';
 import { Avatar, Card, Chip, Empty, go, Header, Row, Screen, Stat } from '../../../components/ui';
 import { followUpList, type FollowUp, type FollowUpGroup } from '../../../domain/followUp';
 import { bookingLabel } from '../../../domain/rules';
-import { clock, shortDate, startOfDay } from '../../../domain/time';
+import { clock, plural, shortDate, startOfDay } from '../../../domain/time';
 import { useNow } from '../../../hooks/useNow';
 import { useApp } from '../../../store';
 import type { Tone } from '../../../theme';
@@ -39,8 +39,9 @@ export default function FollowUpScreen() {
 
   const shown = groups.filter((g) => (filter === 'all' || filter === g) && count(g) > 0);
   return (
-    <Screen tabs>
-      <Header title="Follow-up" right={<HeaderActions />} />
+    <Screen tabs still={2}>
+      <MainBar />
+      <Header title="Follow-up" second={count('missed') > 0 ? `${plural(count('missed'), 'missed visit', 'missed visits')}` : 'Nobody is late'} />
       <View style={styles.stats}>
         {groups.map((g) => (
           <Stat
@@ -58,4 +59,4 @@ export default function FollowUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({ stats: { flexDirection: 'row', gap: 10 } });
+const styles = StyleSheet.create({ stats: { flexDirection: 'row', gap: 8 } });

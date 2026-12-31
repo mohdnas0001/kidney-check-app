@@ -3,9 +3,9 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 export const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
-const TIME = 420;
+const TIME = 340;
 /** The pause between one card and the next when a screen opens. */
-const STEP = 45;
+const STEP = 35;
 const MOST = 7;
 
 const OpenedAt = createContext(0);
@@ -36,7 +36,7 @@ export function Rise({ children, index = 0, from = 'below', style }: Props) {
   }, []);
   const move = useAnimatedStyle(() => ({
     opacity: t.value,
-    transform: from === 'right' ? [{ translateX: 44 * (1 - t.value) }] : [{ translateY: 18 * (1 - t.value) }],
+    transform: from === 'right' ? [{ translateX: 28 * (1 - t.value) }] : [{ translateY: 10 * (1 - t.value) }],
   }));
   return <Animated.View style={[style, move]}>{children}</Animated.View>;
 }

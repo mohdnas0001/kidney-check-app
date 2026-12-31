@@ -5,7 +5,7 @@ import Animated, { FadeInUp, FadeOutUp, LinearTransition } from 'react-native-re
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppNotification } from '../domain/types';
 import { useApp } from '../store';
-import { colors, shadowStrong } from '../theme';
+import { colors, radius, shadowStrong } from '../theme';
 import { categoryIcon } from './notificationIcons';
 import { go, Press, RoundButton, Text, Tile } from './ui';
 
@@ -26,7 +26,7 @@ function Banner({ item }: { item: AppNotification }) {
   }, [urgent, item.id, dismissBanner]);
 
   return (
-    <Animated.View entering={FadeInUp.springify().damping(18)} exiting={FadeOutUp.duration(160)} layout={LinearTransition} style={[styles.banner, urgent ? styles.urgent : null]}>
+    <Animated.View entering={FadeInUp.duration(260)} exiting={FadeOutUp.duration(160)} layout={LinearTransition} style={[styles.banner, urgent ? styles.urgent : null]}>
       <Press
         accessibilityRole="button"
         accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
@@ -40,10 +40,10 @@ function Banner({ item }: { item: AppNotification }) {
         <Tile icon={categoryIcon[item.category]} size={42} />
         <View style={styles.text}>
           <Text variant="strong" color={urgent ? '#FFFFFF' : undefined}>{item.title}</Text>
-          <Text variant="small" color={urgent ? '#FFE1DE' : undefined}>{item.body}</Text>
+          <Text variant="small" color={urgent ? '#FBE4E1' : undefined}>{item.body}</Text>
         </View>
       </Press>
-      <RoundButton icon="close" label="Close this alert" size={40} onPress={() => dismissBanner(item.id)} />
+      <RoundButton icon="close" label="Close this alert" size={44} onPress={() => dismissBanner(item.id)} />
     </Animated.View>
   );
 }
@@ -69,8 +69,8 @@ export function Banners() {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, zIndex: 10, paddingHorizontal: 12, gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 26, backgroundColor: colors.inner, borderWidth: 1, borderColor: colors.white, ...shadowStrong },
-  urgent: { backgroundColor: colors.redDeep, borderColor: '#C6534B' },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.card, backgroundColor: colors.inner, borderWidth: 1, borderColor: colors.line, ...shadowStrong },
+  urgent: { backgroundColor: colors.redDeep, borderColor: colors.redDeep },
   press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, minWidth: 0 },
 });

@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
 import type { PlaceKind } from '../../api';
 import type { IconName } from '../../components/Icon';
-import { Button, Card, Chip, Header, Hint, Note, Row, Screen } from '../../components/ui';
-import { clock, fullDate } from '../../domain/time';
+import { Button, Card, Chip, Header, Note, Row, Screen } from '../../components/ui';
+import { clock, headDate } from '../../domain/time';
 import { useNow } from '../../hooks/useNow';
 import { useTask } from '../../hooks/useTask';
 import { useApp } from '../../store';
@@ -32,8 +32,7 @@ export default function PlaceScreen() {
 
   return (
     <Screen footer={assigned ? <Button title={`Start at ${assigned.name}`} onPress={() => start(assigned.id)} /> : error ? <Button title="Try again" onPress={() => void run(loadDay)} /> : null}>
-      <Header title="Where are you today?" />
-      <Hint>{fullDate(now)}</Hint>
+      <Header title="Where are you today?" second={headDate(now)} />
       {info ? (
         <Card title="Your places">
           {info.places.map((p) => (
@@ -45,7 +44,7 @@ export default function PlaceScreen() {
         {loadedAt ? (
           <Row icon="cloud" title="Your list is on this phone" sub={`Updated at ${clock(loadedAt)}`} right={<Chip tone="green">Saved</Chip>} />
         ) : (
-          <Row icon="cloud" title={error ? 'Your list is not on this phone yet' : 'Getting your list'} sub="You need internet for this step only" right={error ? <Chip tone="red">Not saved</Chip> : <ActivityIndicator color={colors.leafDark} />} />
+          <Row icon="cloud" title={error ? 'Your list is not on this phone yet' : 'Getting your list'} sub="You need internet for this step only" right={error ? <Chip tone="red">Not saved</Chip> : <ActivityIndicator color={colors.ink} />} />
         )}
       </Card>
       {error ? <Note tone="red">{error}</Note> : null}
