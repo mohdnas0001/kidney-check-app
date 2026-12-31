@@ -1,15 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
-import { type ReactNode } from 'react';
-import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View,
-  type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
-} from 'react-native';
+import { Children, isValidElement, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text as RNText, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, shadow, space, tabular, tones, type Tone } from '../theme';
-import { tap } from '../services/haptics';
+import { colors, fonts, gradients, radius, shadow, space, tabular, tones, type Tone } from '../theme';
 import { Backdrop } from './Backdrop';
+import { SmallAction } from './Button';
 import { Icon, Line, type IconName, type LineName } from './Icon';
+import { Opening, Rise } from './Motion';
+import { Press } from './Press';
+
+export { Button } from './Button';
+export { Press } from './Press';
 
 type Variant = 'display' | 'title' | 'screen' | 'section' | 'strong' | 'body' | 'small' | 'number';
 
@@ -45,9 +47,11 @@ interface ScreenProps {
   /** Extra room for the floating tab bar. */
   tabs?: boolean;
   tone?: 'light' | 'emergency';
+  /** How many parts at the top are there at once. They look the same on the next screen, so only what is new should move. */
+  still?: number;
 }
 
-export function Screen({ children, footer, tabs, tone = 'light' }: ScreenProps) {
+export function Screen({ children, footer, tabs, tone = 'light', still = 1 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const red = tone === 'emergency';
   return (
@@ -60,26 +64,31 @@ export function Screen({ children, footer, tabs, tone = 'light' }: ScreenProps) 
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {children}
+          <Opening>
+            {Children.toArray(children).map((child, i) => {
+              const key = isValidElement(child) ? child.key : i;
+              return i < still ? <View key={key} style={styles.block}>{child}</View> : <Rise key={key} index={i - still} style={styles.block}>{child}</Rise>;
+            })}
+          </Opening>
         </ScrollView>
         {footer ? (
           <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
             {/* The page fades out above the buttons, so nothing looks cut off. */}
-            {red ? null : <LinearGradient pointerEvents="none" colors={['rgba(226,232,229,0)', 'rgba(226,232,229,0.94)', '#E1E7E4']} locations={[0, 0.34, 1]} style={styles.fade} />}
-            {footer}
+            {red ? null : <LinearGradient pointerEvents="none" colors={['rgba(238,242,240,0)', 'rgba(238,242,240,0.95)', colors.bgBottom]} locations={[0, 0.3, 1]} style={styles.fade} />}
+            <View style={styles.actions}>{footer}</View>
           </View>
         ) : null}
       </KeyboardAvoidingView>
       {/* Keeps the clock of the phone readable while the page scrolls under it. */}
-      {red || insets.top === 0 ? null : <LinearGradient pointerEvents="none" colors={['rgba(243,246,244,0.96)', 'rgba(243,246,244,0)']} locations={[0.6, 1]} style={[styles.top, { height: insets.top + 14 }]} />}
+      {red || insets.top === 0 ? null : <LinearGradient pointerEvents="none" colors={['rgba(221,239,247,0.96)', 'rgba(221,239,247,0)']} locations={[0.6, 1]} style={[styles.top, { height: insets.top + 14 }]} />}
     </View>
   );
 }
 
 export function RoundButton({ icon, label, onPress, badge, size = 48 }: { icon: LineName; label: string; onPress: () => void; badge?: number; size?: number }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge} new` : label} onPress={onPress} style={[styles.round, { width: size, height: size }]}>
-      <Line name={icon} color={colors.ink} />
+    <Press accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge} new` : label} onPress={onPress} shrink={0.9} ripple={tones.green.bg} round={size / 2} style={[styles.round, { width: size, height: size }]}>
+      <View><Line name={icon} color={colors.ink} /></View>
       {badge ? (
         <View style={styles.badge}>
           <RNText maxFontSizeMultiplier={1} style={styles.badgeText}>{badge > 9 ? '9+' : badge}</RNText>
@@ -90,35 +99,26 @@ export function RoundButton({ icon, label, onPress, badge, size = 48 }: { icon: 
 }
 
 export function Header({ title, eyebrow, back, onBack, right }: { title: string; /** Small words above the title. */ eyebrow?: string; back?: string; onBack?: () => void; right?: ReactNode }) {
-  const small = back !== undefined || onBack !== undefined;
+  const inner = back !== undefined || onBack !== undefined;
   return (
     <View style={styles.header}>
-      {small ? <RoundButton icon="back" label="Back" onPress={onBack ?? (() => goBack(back ?? '/queue'))} /> : null}
+      {inner ? <RoundButton icon="back" label="Back" onPress={onBack ?? (() => goBack(back ?? '/queue'))} /> : null}
       <View style={styles.flex}>
         {eyebrow ? <Text variant="small" style={styles.eyebrow}>{eyebrow}</Text> : null}
-        <Text accessibilityRole="header" variant={small ? 'screen' : 'title'}>{title}</Text>
+        <Text accessibilityRole="header" variant={inner ? 'screen' : 'title'} center={inner}>{title}</Text>
       </View>
-      {right}
+      {right ?? (inner ? <View style={styles.balance} /> : null)}
     </View>
   );
 }
 
-/** A pressable that gently shrinks and gives a small vibration. */
-export function Press({ style, onPress, ...rest }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> }) {
-  return (
-    <Pressable
-      {...rest}
-      onPress={(e) => {
-        tap();
-        onPress?.(e);
-      }}
-      style={({ pressed }) => [style, pressed && !rest.disabled ? styles.pressed : null]}
-    />
-  );
+/** One white cell. Rows are cells too. */
+export function Cell({ children, pad = 14, style }: { children: ReactNode; pad?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.cell, { padding: pad }, style]}>{children}</View>;
 }
 
-/** An outer soft card that holds a lighter inner card, as in the reference designs. */
-export function Card({ title, right, children, pad = 6 }: { title?: string; right?: ReactNode; children: ReactNode; pad?: number }) {
+/** A see-through frame that holds white cells. With `pad` everything goes into one cell. */
+export function Card({ title, right, children, pad }: { title?: string; right?: ReactNode; children: ReactNode; pad?: number }) {
   return (
     <View style={styles.card}>
       {title ? (
@@ -127,7 +127,7 @@ export function Card({ title, right, children, pad = 6 }: { title?: string; righ
           {right}
         </View>
       ) : null}
-      <View style={[styles.inner, { padding: pad }]}>{children}</View>
+      {pad === undefined ? <View style={styles.cells}>{children}</View> : <Cell pad={pad}>{children}</Cell>}
     </View>
   );
 }
@@ -139,8 +139,8 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
 
 export function Tile({ icon, size = 46 }: { icon: IconName; size?: number }) {
   return (
-    <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.35 }]}>
-      <Icon name={icon} size={Math.round(size * 0.62)} />
+    <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.34 }]}>
+      <Icon name={icon} size={Math.round(size * 0.6)} />
     </View>
   );
 }
@@ -169,10 +169,11 @@ export function Avatar({ name, size = 46 }: { name: string; size?: number }) {
 
 export function Chip({ children, tone = 'grey', onPress, label }: { children: string | number; tone?: Tone; onPress?: () => void; label?: string }) {
   const t = tones[tone];
+  if (onPress && tone === 'main') return <SmallAction title={String(children)} label={label} onPress={onPress} />;
   const text = <RNText maxFontSizeMultiplier={1.2} numberOfLines={1} style={[styles.chipText, { color: t.fg }]}>{children}</RNText>;
   if (!onPress) return <View style={[styles.chip, { backgroundColor: t.bg }]}>{text}</View>;
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={[styles.chip, styles.chipButton, { backgroundColor: t.bg }]}>
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} shrink={0.94} style={[styles.chip, styles.chipButton, { backgroundColor: t.bg }]}>
       {text}
     </Press>
   );
@@ -189,11 +190,10 @@ interface RowProps {
   right?: ReactNode;
   onPress?: () => void;
   danger?: boolean;
-  last?: boolean;
   label?: string;
 }
 
-export function Row({ icon, left, title, sub, below, right, onPress, danger, last, label }: RowProps) {
+export function Row({ icon, left, title, sub, below, right, onPress, danger, label }: RowProps) {
   const inner = (
     <>
       {left ?? (icon ? <Tile icon={icon} /> : null)}
@@ -203,58 +203,13 @@ export function Row({ icon, left, title, sub, below, right, onPress, danger, las
         {below}
       </View>
       {typeof right === 'string' ? <Text variant="small" style={styles.rowValue}>{right}</Text> : right}
-      {right === undefined && onPress ? <Line name="go" size={20} color={colors.faint} /> : null}
+      {right === undefined && onPress ? <View><Line name="go" size={19} color={colors.faint} width={2.2} /></View> : null}
     </>
   );
-  const style = [styles.row, last ? null : styles.rowLine];
-  if (!onPress) return <View style={style}>{inner}</View>;
+  if (!onPress) return <View style={styles.row}>{inner}</View>;
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={style}>
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} ripple={tones.green.bg} round={radius.inner} shrink={0.98} style={styles.row}>
       {inner}
-    </Press>
-  );
-}
-
-type Kind = 'dark' | 'light' | 'red' | 'sage' | 'white' | 'clear';
-const buttonColors: Record<Kind, { bg: string; fg: string }> = {
-  dark: { bg: colors.ink, fg: '#FFFFFF' },
-  light: { bg: colors.inner, fg: colors.ink },
-  red: { bg: colors.red, fg: '#FFFFFF' },
-  sage: { bg: colors.sageDark, fg: '#FFFFFF' },
-  white: { bg: '#FFFFFF', fg: colors.redDeep },
-  clear: { bg: 'transparent', fg: colors.ink },
-};
-
-interface ButtonProps {
-  title: string;
-  /** Smaller words after the title, used for the English under a Hausa answer. */
-  sub?: string;
-  kind?: Kind;
-  icon?: LineName;
-  onPress: () => void;
-  disabled?: boolean;
-  busy?: boolean;
-  compact?: boolean;
-  color?: string;
-  style?: StyleProp<ViewStyle>;
-}
-
-export function Button({ title, sub, kind = 'dark', icon, onPress, disabled, busy, compact, color, style }: ButtonProps) {
-  const c = disabled ? { bg: colors.disabled, fg: colors.disabledInk } : buttonColors[kind];
-  const fg = color ?? c.fg;
-  return (
-    <Press
-      accessibilityRole="button"
-      aria-disabled={!!disabled} aria-busy={!!busy}
-      disabled={disabled || busy}
-      onPress={onPress}
-      style={[styles.button, { backgroundColor: c.bg }, compact ? styles.buttonCompact : null, kind === 'clear' || disabled ? null : shadow, kind === 'light' && !disabled ? styles.buttonLight : null, style]}
-    >
-      {busy ? <ActivityIndicator color={fg} /> : icon ? <Line name={icon} size={20} color={fg} /> : null}
-      <RNText maxFontSizeMultiplier={1.3} style={[styles.buttonText, compact ? styles.buttonTextCompact : null, { color: fg }]}>
-        {title}
-        {sub ? <RNText style={styles.buttonSub}>{`  ${sub}`}</RNText> : null}
-      </RNText>
     </Press>
   );
 }
@@ -269,30 +224,58 @@ interface StatProps {
   hint?: string;
 }
 
-/** One big number with its meaning under it. */
+/** A raised tile with a white ball: a number to know, or a filter to tap. */
 export function Stat({ value, label, icon, tone = 'grey', on, onPress, hint }: StatProps) {
+  const ink = on ? colors.onLeaf : colors.ink;
   const inner = (
     <>
-      {icon ? <Icon name={icon} size={30} /> : <View style={[styles.statDot, { backgroundColor: on ? '#FFFFFF' : tones[tone].solid }]} />}
-      <Text variant="number" color={on ? '#FFFFFF' : undefined} style={styles.statValue}>{value}</Text>
-      <Text variant="small" color={on ? '#E3EAE6' : undefined} style={styles.statLabel}>{label}</Text>
+      {on ? <LinearGradient pointerEvents="none" colors={gradients.leaf} style={styles.statFill} /> : null}
+      <View style={styles.statBall}>
+        {icon ? <Icon name={icon} size={30} /> : <Text variant="number" color={tone === 'grey' ? colors.ink : tones[tone].fg} style={styles.statInBall}>{value}</Text>}
+      </View>
+      {icon ? <Text variant="number" color={ink} style={styles.statValue}>{value}</Text> : null}
+      <Text maxFontSizeMultiplier={1.2} variant="small" color={ink} center style={styles.statLabel}>{label}</Text>
     </>
   );
   if (!onPress) return <View style={styles.stat}>{inner}</View>;
-  return <Press accessibilityRole="button" accessibilityLabel={hint} aria-pressed={on} onPress={onPress} style={[styles.stat, on ? styles.statOn : null]}>{inner}</Press>;
+  return <Press accessibilityRole="button" accessibilityLabel={hint} aria-pressed={on} onPress={onPress} ripple={tones.green.bg} round={26} style={styles.stat}>{inner}</Press>;
 }
+
+/** A small raised tile that opens another part of the app. */
+export function Shortcut({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Press accessibilityRole="button" onPress={onPress} ripple={tones.green.bg} round={26} shrink={0.95} style={styles.stat}>
+      <View style={styles.statBall}><Icon name={icon} size={30} /></View>
+      <Text maxFontSizeMultiplier={1.2} variant="small" color={colors.ink} center style={styles.statLabel}>{label}</Text>
+    </Press>
+  );
+}
+
+const noteIcon: Record<Tone, LineName> = { red: 'mark', amber: 'mark', green: 'check', grey: 'info', main: 'info' };
 
 export function Note({ children, tone = 'grey' }: { children: ReactNode; tone?: Tone }) {
   return (
     <View style={[styles.note, { backgroundColor: tones[tone].bg }]}>
-      <View style={[styles.noteBar, { backgroundColor: tones[tone].solid }]} />
+      <View style={[styles.noteDot, { backgroundColor: tones[tone].solid }]}><Line name={noteIcon[tone]} size={14} color="#FFFFFF" width={3} /></View>
       <Text style={styles.noteText} color={tones[tone].fg}>{children}</Text>
     </View>
   );
 }
 
+/** Calm good news with a picture, for example that the records are safe. */
+export function Assure({ icon, title, body }: { icon: IconName; title: string; body: string }) {
+  return (
+    <LinearGradient colors={['#D5F0CB', '#EDF8E9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.assure}>
+      <View style={styles.flex}>
+        <Text variant="section">{title}</Text>
+        <Text variant="small" style={styles.assureText}>{body}</Text>
+      </View>
+      <View style={styles.assureIcon}><Icon name={icon} size={66} /></View>
+    </LinearGradient>
+  );
+}
+
 export const Hint = ({ children }: { children: string }) => <Text style={styles.hint} color={colors.soft}>{children}</Text>;
-export const Divider = () => <View style={styles.divider} />;
 
 export function Empty({ icon, title, body }: { icon: IconName; title: string; body: string }) {
   return (
@@ -309,42 +292,41 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: 'center' },
   page: { paddingHorizontal: space.page, gap: space.gap, flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  block: { gap: space.gap },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
   fade: { position: 'absolute', left: 0, right: 0, top: -26, bottom: 0 },
-  footer: { paddingHorizontal: space.page, paddingTop: 10, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  footer: { paddingHorizontal: space.page, paddingTop: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  actions: { gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  balance: { width: 48 },
   eyebrow: { fontFamily: fonts.medium, paddingBottom: 1 },
-  round: { borderRadius: 99, backgroundColor: colors.inner, borderWidth: 1, borderColor: colors.white, alignItems: 'center', justifyContent: 'center', ...shadow },
-  badge: { position: 'absolute', top: -3, right: -3, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.red, borderWidth: 2, borderColor: colors.bgTop, alignItems: 'center', justifyContent: 'center' },
+  round: { borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1, borderColor: colors.white, alignItems: 'center', justifyContent: 'center', ...shadow },
+  badge: { position: 'absolute', top: -3, right: -3, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.red, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#FFFFFF', fontFamily: fonts.semi, fontSize: 10.5, lineHeight: 13 },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.985 }] },
-  card: { backgroundColor: colors.card, borderColor: colors.white, borderWidth: 1, borderRadius: radius.card, padding: 7, ...shadow },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 9, paddingBottom: 10 },
-  inner: { backgroundColor: colors.inner, borderRadius: radius.inner },
+  card: { backgroundColor: colors.card, borderColor: 'rgba(255,255,255,0.9)', borderWidth: 1.5, borderRadius: radius.card, padding: 6, ...shadow },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingTop: 9, paddingBottom: 11 },
+  cells: { gap: 6 },
+  cell: { backgroundColor: colors.inner, borderRadius: radius.inner },
   panel: { backgroundColor: colors.inner, borderColor: colors.white, borderWidth: 1, borderRadius: radius.card, padding: 20, gap: 14, ...shadow },
-  tile: { backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...shadow },
+  tile: { backgroundColor: colors.tile, borderWidth: 1, borderColor: '#F7FBFB', alignItems: 'center', justifyContent: 'center' },
   avatar: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' },
   chip: { borderRadius: 99, paddingHorizontal: 13, paddingVertical: 7, flexShrink: 0 },
-  chipButton: { minHeight: 40, paddingHorizontal: 16, justifyContent: 'center' },
+  chipButton: { minHeight: 42, paddingHorizontal: 16, justifyContent: 'center' },
   chipText: { fontFamily: fonts.semi, fontSize: 13, lineHeight: 17, ...tabular },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 9, paddingLeft: 6, paddingRight: 8 },
-  rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 9, paddingLeft: 9, paddingRight: 13, borderRadius: radius.inner, backgroundColor: colors.inner },
   rowValue: { fontFamily: fonts.semi, fontSize: 14, color: colors.ink, ...tabular, textAlign: 'right', flexShrink: 0, maxWidth: '45%' },
-  button: { minHeight: 58, borderRadius: 29, paddingHorizontal: 22, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  buttonLight: { borderWidth: 1, borderColor: '#E3E9E6' },
-  buttonCompact: { minHeight: 46, borderRadius: 23, paddingHorizontal: 16 },
-  buttonText: { fontFamily: fonts.head, fontSize: 17, lineHeight: 22, textAlign: 'center', flexShrink: 1 },
-  buttonTextCompact: { fontSize: 15, lineHeight: 20 },
-  buttonSub: { fontFamily: fonts.body, fontSize: 15 },
-  note: { borderRadius: 20, paddingLeft: 14, paddingRight: 16, paddingVertical: 13, flexDirection: 'row', gap: 12 },
-  noteBar: { width: 4, borderRadius: 2, alignSelf: 'stretch' },
+  note: { borderRadius: 22, paddingLeft: 13, paddingRight: 16, paddingVertical: 13, flexDirection: 'row', gap: 11 },
+  noteDot: { width: 21, height: 21, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   noteText: { flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 20, fontFamily: fonts.medium },
-  stat: { flex: 1, minWidth: 0, borderRadius: 24, backgroundColor: colors.inner, borderWidth: 1, borderColor: colors.white, paddingHorizontal: 14, paddingTop: 15, paddingBottom: 14, ...shadow },
-  statOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  statDot: { width: 10, height: 10, borderRadius: 5, marginTop: 2, marginBottom: 4 },
-  statValue: { fontSize: 32, lineHeight: 38, marginTop: 6 },
-  statLabel: { lineHeight: 17 },
-  hint: { fontSize: 15, lineHeight: 21, fontFamily: fonts.body, paddingHorizontal: 4 },
-  divider: { height: 1, backgroundColor: colors.line, marginHorizontal: 6 },
-  empty: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 20 },
+  stat: { flex: 1, minWidth: 0, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.62)', borderWidth: 1.5, borderColor: colors.white, paddingHorizontal: 8, paddingTop: 13, paddingBottom: 13, alignItems: 'center', ...shadow },
+  statFill: { ...StyleSheet.absoluteFill, borderRadius: 24 },
+  statBall: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...shadow },
+  statInBall: { fontSize: 25, lineHeight: 31 },
+  statValue: { fontSize: 25, lineHeight: 31, marginTop: 6 },
+  statLabel: { fontFamily: fonts.semi, lineHeight: 17, marginTop: 7 },
+  assure: { borderRadius: radius.card, borderWidth: 1.5, borderColor: '#FFFFFF', paddingLeft: 20, paddingRight: 14, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow },
+  assureText: { paddingTop: 3, color: '#3F5347' },
+  assureIcon: { transform: [{ rotate: '7deg' }] },
+  hint: { fontSize: 15, lineHeight: 21, fontFamily: fonts.body, paddingHorizontal: 4, textAlign: 'center' },
+  empty: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 20, backgroundColor: colors.inner, borderRadius: radius.inner },
 });

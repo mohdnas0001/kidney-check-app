@@ -66,7 +66,7 @@ export default function History() {
         {missed ? <Chip tone="red">{`${f.daysLate} ${f.daysLate === 1 ? 'day' : 'days'} late`}</Chip> : <Chip tone="green">Booked</Chip>}
       </View>
       <Card>
-        <Row icon={appointment.kind === 'bp' ? 'cuff' : appointment.kind === 'urine' ? 'cup' : 'hospital'} title={bookingLabel[appointment.kind]} sub={`${appointment.at < startOfDay(now) ? 'Was due' : 'Due'} ${longDate(appointment.at)}, ${clock(appointment.at)}`} last />
+        <Row icon={appointment.kind === 'bp' ? 'cuff' : appointment.kind === 'urine' ? 'cup' : 'hospital'} title={bookingLabel[appointment.kind]} sub={`${appointment.at < startOfDay(now) ? 'Was due' : 'Due'} ${longDate(appointment.at)}, ${clock(appointment.at)}`} />
       </Card>
       {missed && !appointment.noContact ? (
         <Card title="Calls, home visit, supervisor" pad={10}><FollowTrack big item={f} visited={mine.some((c) => c.type === 'visit')} /></Card>
@@ -75,15 +75,15 @@ export default function History() {
       {appointment.handedToSupervisor ? <Note>Your supervisor has this follow-up now.</Note> : null}
       {mine.length > 0 || missed ? (
         <Card title="What has happened" pad={14}>
-          {mine.map((c) => <Event key={c.id} title={describe(c)} sub={`${longDate(c.at)}, ${clock(c.at)}${c.note ? `. ${c.note}` : ''}`} color={c.result === 'willCome' ? colors.sageDark : '#C77700'} last={missedAt === undefined && c === mine.at(-1)} />)}
+          {mine.map((c, i) => <Event key={c.id} last={missedAt === undefined && i === mine.length - 1} title={describe(c)} sub={`${longDate(c.at)}, ${clock(c.at)}${c.note ? `. ${c.note}` : ''}`} color={c.result === 'willCome' ? '#5DB14B' : '#F0A42B'} />)}
           {missedAt !== undefined ? <Event title="Missed the visit" sub={longDate(missedAt)} color={colors.red} last /> : null}
         </Card>
       ) : null}
       <Card title="To find this person">
-        <Row icon="pin" title={person.landmark || 'No landmark saved'} sub={`${person.ward} ward`} last={!appointment.barriers?.transport && !appointment.barriers?.cost && !appointment.barriers?.family} />
-        {appointment.barriers?.transport ? <Row icon="bus" title="Transport was a problem" sub="Ask if someone can bring them" last={!appointment.barriers.cost && !appointment.barriers.family} /> : null}
-        {appointment.barriers?.cost ? <Row icon="money" title="Cost or missed work was a problem" last={!appointment.barriers.family} /> : null}
-        {appointment.barriers?.family ? <Row icon="family" title="Needs family permission or company" last /> : null}
+        <Row icon="pin" title={person.landmark || 'No landmark saved'} sub={`${person.ward} ward`} />
+        {appointment.barriers?.transport ? <Row icon="bus" title="Transport was a problem" sub="Ask if someone can bring them" /> : null}
+        {appointment.barriers?.cost ? <Row icon="money" title="Cost or missed work was a problem" /> : null}
+        {appointment.barriers?.family ? <Row icon="family" title="Needs family permission or company" /> : null}
       </Card>
       {missed ? <Note>{`Up to ${FOLLOW_UP.maxCalls} calls in the first week, a home visit from day ${FOLLOW_UP.homeVisitDay}, then the supervisor from day ${FOLLOW_UP.supervisorDay} (${dayMonth(appointment.at + FOLLOW_UP.supervisorDay * 86_400_000)}).`}</Note> : null}
     </Screen>

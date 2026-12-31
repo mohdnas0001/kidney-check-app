@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Segmented, Toggle } from '../../../../components/form';
 import { firstName, Who } from '../../../../components/person';
-import { Button, Card, Chip, Header, Note, Row, Screen, Text } from '../../../../components/ui';
+import { Button, Card, Cell, Chip, Header, Note, Row, Screen, Text } from '../../../../components/ui';
 import { ageOf } from '../../../../domain/rules';
 import { clock } from '../../../../domain/time';
 import type { Emergency, Person, Visit } from '../../../../domain/types';
@@ -66,16 +66,16 @@ export default withEmergency(function Handover({ emergency: e, person }) {
         <Text style={styles.script}>{script(e, person, visit, visit?.place ?? 'the clinic')}</Text>
       </Card>
       <Card title="How is the person going?">
-        <View style={styles.segment}>
+        <Cell pad={7}>
           <Segmented label="Transport" options={[{ value: 'ambulance', label: 'Ambulance' }, { value: 'car', label: 'Car' }, { value: 'keke', label: 'Keke' }]} value={e.transport ?? null} onChange={(transport) => set({ transport })} />
-        </View>
+        </Cell>
         <Row icon="hospital" title="Hospital has been told" right={toggle('hospitalTold', 'Hospital has been told')} />
         <Row icon="family" title="Someone goes with the person" right={toggle('accompanied', 'Someone goes with the person')} />
-        <Row icon="bus" title="The person has left" right={toggle('left', 'The person has left')} last />
+        <Row icon="bus" title="The person has left" right={toggle('left', 'The person has left')} />
       </Card>
       <Note tone="amber">In two hours the app reminds you to check that the person arrived.</Note>
     </Screen>
   );
 });
 
-const styles = StyleSheet.create({ script: { fontSize: 17, lineHeight: 25 }, segment: { padding: 6 } });
+const styles = StyleSheet.create({ script: { fontSize: 17, lineHeight: 25 } });

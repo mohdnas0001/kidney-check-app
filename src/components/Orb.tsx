@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { shadowStrong } from '../theme';
 import { Line, type LineName } from './Icon';
 
-/** The glowing sage ball behind the scan button and the finished mark. */
+/** The glowing green ball behind the scan button and the finished mark. */
 export function Orb({ size, icon, iconSize }: { size: number; icon: LineName; iconSize: number }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
@@ -12,9 +12,9 @@ export function Orb({ size, icon, iconSize }: { size: number; icon: LineName; ic
       <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={`${id}-ball`} cx="34%" cy="26%" r="80%">
-            <Stop offset="0" stopColor="#C4EBD6" />
-            <Stop offset="0.45" stopColor="#4F9A78" />
-            <Stop offset="1" stopColor="#1F523C" />
+            <Stop offset="0" stopColor="#CDF2BE" />
+            <Stop offset="0.45" stopColor="#55A846" />
+            <Stop offset="1" stopColor="#22692B" />
           </RadialGradient>
           <RadialGradient id={`${id}-light`} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.7" />

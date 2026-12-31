@@ -37,7 +37,7 @@ export default withVisit(function Collect({ visit, person }) {
 
   if (scanning) {
     return (
-      <Screen footer={<Button title="Demo: scan this cup" kind="light" onPress={() => scanned(person.cardCode)} />}>
+      <Screen still={2} footer={<Button title="Demo: scan this cup" kind="light" onPress={() => scanned(person.cardCode)} />}>
         <Header title="Scan the cup" onBack={() => setScanning(false)} />
         <Who person={person} />
         <Scanner onCode={scanned} hint={`The cup must say ${person.cardCode}`} />
@@ -49,7 +49,7 @@ export default withVisit(function Collect({ visit, person }) {
   if (!started) {
     const ready = !urine || (visit.cupGivenAt !== undefined && visit.cupScannedAt !== undefined);
     return (
-      <Screen footer={<Button title={urine && rest ? 'Start the test and the rest' : urine ? 'Start the urine test' : 'Start the rest'} icon="play" disabled={!ready} onPress={() => startTimers(visit.id)} />}>
+      <Screen still={2} footer={<Button title={urine && rest ? 'Start the test and the rest' : urine ? 'Start the urine test' : 'Start the rest'} icon="play" disabled={!ready} onPress={() => startTimers(visit.id)} />}>
         <Header title={urine ? 'Urine and rest' : 'Rest first'} back="/queue" />
         <VisitTop person={person} stage="Tests" share={0.25} />
         {urine ? (
@@ -57,20 +57,20 @@ export default withVisit(function Collect({ visit, person }) {
             <Card title="Do these in order">
               <Row
                 icon="cup" title={`Give ${name} the marked cup`} sub={`Label ${person.cardCode}`}
-                right={visit.cupGivenAt ? <Chip tone="green">Done</Chip> : <Chip tone="dark" label="The cup was given" onPress={() => setCup(visit.id, 'given')}>Given</Chip>}
+                right={visit.cupGivenAt ? <Chip tone="green">Done</Chip> : <Chip tone="main" label="The cup was given" onPress={() => setCup(visit.id, 'given')}>Given</Chip>}
               />
               <Row
                 icon="card" title="Scan the returned cup" sub="So no cups are mixed up"
-                right={visit.cupScannedAt ? <Chip tone="green">Done</Chip> : visit.cupGivenAt ? <Chip tone="dark" label="Scan the cup" onPress={() => setScanning(true)}>Scan</Chip> : <Chip>Next</Chip>}
+                right={visit.cupScannedAt ? <Chip tone="green">Done</Chip> : visit.cupGivenAt ? <Chip tone="main" label="Scan the cup" onPress={() => setScanning(true)}>Scan</Chip> : <Chip>Next</Chip>}
               />
-              <Row icon="kit" title={rest ? `Start the test and seat ${name}` : 'Start the test'} sub="Both timers run together" last right={<Chip>{ready ? 'Now' : 'Next'}</Chip>} />
+              <Row icon="kit" title={rest ? `Start the test and seat ${name}` : 'Start the test'} sub="Both timers run together" right={<Chip>{ready ? 'Now' : 'Next'}</Chip>} />
             </Card>
             <PlayButton ids={['giveCup']} />
             <Button title="Show the label" icon="scan" kind="light" compact onPress={() => go(`/card/${person.id}`)} />
           </>
         ) : (
           <>
-            <Card title="Before the rest"><Seated sex={person.sex} /></Card>
+            <Card title="Before the rest" pad={10}><Seated sex={person.sex} /></Card>
             <PlayButton ids={['restNow']} />
           </>
         )}
@@ -85,7 +85,7 @@ export default withVisit(function Collect({ visit, person }) {
       footer={
         <>
           {waiting ? null : <Button title={step.label} onPress={() => toNextStep(visit.id)} />}
-          <Button title="Help the next person" kind={waiting ? 'dark' : 'light'} onPress={toQueue} />
+          <Button title="Help the next person" kind={waiting ? 'main' : 'light'} onPress={toQueue} />
         </>
       }
     >
@@ -97,7 +97,7 @@ export default withVisit(function Collect({ visit, person }) {
       </View>
       <Note tone={waiting ? 'grey' : 'amber'}>{waiting ? `You can help someone else. The app will call you back to ${name}.` : `${name} is ready for you.`}</Note>
       {rest ? <PlayButton ids={['restNow']} /> : null}
-      {rest && waiting ? <Card title={`How ${name} should sit`}><Seated sex={person.sex} /></Card> : null}
+      {rest && waiting ? <Card title={`How ${name} should sit`} pad={10}><Seated sex={person.sex} /></Card> : null}
     </Screen>
   );
 });

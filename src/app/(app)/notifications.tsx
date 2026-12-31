@@ -6,9 +6,9 @@ import { ago, isSameDay } from '../../domain/time';
 import type { AppNotification } from '../../domain/types';
 import { useNow } from '../../hooks/useNow';
 import { useApp } from '../../store';
-import { colors } from '../../theme';
+import { colors, radius, tones } from '../../theme';
 
-function Item({ item, now, last }: { item: AppNotification; now: number; last: boolean }) {
+function Item({ item, now }: { item: AppNotification; now: number }) {
   const read = useApp((s) => s.readNotification);
   const unread = item.readAt === undefined;
   const urgent = item.urgency === 'urgent' && unread;
@@ -20,7 +20,8 @@ function Item({ item, now, last }: { item: AppNotification; now: number; last: b
         read(item.id);
         go(item.href);
       }}
-      style={[styles.item, last ? null : styles.line, unread ? null : styles.read]}
+      ripple={tones.green.bg} round={radius.inner} shrink={0.98}
+      style={[styles.item, unread ? null : styles.read]}
     >
       <Tile icon={categoryIcon[item.category]} />
       <View style={styles.words}>
@@ -53,7 +54,7 @@ export default function Notifications() {
       {sections.length === 0 ? <Card><Empty icon="bell" title="No alerts yet" body="Finished timers, emergencies and calls to make will show here." /></Card> : null}
       {sections.map((s) => (
         <Card key={s.title} title={s.title} right={s.title === 'Urgent' ? <Chip tone="red">{s.items.length}</Chip> : null}>
-          {s.items.map((n, i) => <Item key={n.id} item={n} now={now} last={i === s.items.length - 1} />)}
+          {s.items.map((n) => <Item key={n.id} item={n} now={now} />)}
         </Card>
       ))}
     </Screen>
@@ -61,11 +62,10 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 6, paddingRight: 10 },
-  line: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  read: { opacity: 0.62 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 9, paddingRight: 14, borderRadius: radius.inner, backgroundColor: colors.inner },
+  read: { backgroundColor: 'rgba(255,255,255,0.6)' },
   words: { flex: 1, minWidth: 0, gap: 1 },
   time: { fontSize: 12.5, color: colors.soft },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.sageDark },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#5DB14B' },
   dotUrgent: { backgroundColor: colors.red },
 });

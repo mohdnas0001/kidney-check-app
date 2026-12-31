@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { HeaderActions } from '../../../components/HeaderActions';
-import { Button, Card, Chip, go, Header, Note, Row, Screen, Stat, Text } from '../../../components/ui';
+import { Button, Card, Cell, Chip, go, Header, Note, Row, Screen, Stat, Text } from '../../../components/ui';
 import { isOpen } from '../../../domain/flow';
 import { LOW_STOCK } from '../../../domain/notificationPlan';
 import { clock, fullDate, isSameDay, plural, startOfDay } from '../../../domain/time';
@@ -39,16 +39,20 @@ export default function Today() {
       </View>
       <Card title="Records" right={offline ? <Chip tone="amber">No internet</Chip> : null}>
         <Row
-          icon="cloud" title={outbox.length > 0 ? `${plural(outbox.length, 'record')} not sent` : 'All records are sent'} last={byKind.length === 0}
+          icon="cloud" title={outbox.length > 0 ? `${plural(outbox.length, 'record')} not sent` : 'All records are sent'}
           sub={outbox.length > 0 ? 'Safe on this phone' : lastSyncAt ? `Last sent at ${clock(lastSyncAt)}` : undefined}
           right={<Chip tone={outbox.length > 0 ? 'amber' : 'green'}>{syncing ? 'Sending' : outbox.length > 0 ? 'Waiting' : 'Sent'}</Chip>}
         />
-        {byKind.map((x, i) => (
-          <View key={x.label} style={[styles.kind, i === byKind.length - 1 ? styles.lastKind : null]}>
-            <Text variant="small">{x.label}</Text>
-            <Text variant="small" color={colors.ink}>{x.n}</Text>
-          </View>
-        ))}
+        {byKind.length > 0 ? (
+          <Cell style={styles.kinds}>
+            {byKind.map((x) => (
+              <View key={x.label} style={styles.kind}>
+                <Text variant="small">{x.label}</Text>
+                <Text variant="small" color={colors.ink}>{x.n}</Text>
+              </View>
+            ))}
+          </Cell>
+        ) : null}
       </Card>
       {outbox.length > 0 ? <Button title="Send records now" icon="sync" busy={syncing} onPress={() => void run(async () => { await sync(); })} /> : null}
       {error ? <Note tone="red">{error}</Note> : null}
@@ -57,9 +61,9 @@ export default function Today() {
           const p = people.find((x) => x.id === e.personId);
           return p ? <Row key={e.id} icon="hospital" title={`Did ${p.name} arrive?`} sub="Call the hospital today" right={<Chip tone="red">Check</Chip>} onPress={() => go(`/emergency/${e.id}/arrival`)} /> : null;
         })}
-        <Row icon="person" title={open > 0 ? `${plural(open, 'person is', 'people are')} still open` : 'Nobody is still open'} sub={open > 0 ? 'Finish or book them' : 'Every visit is finished'} right={open > 0 ? <Chip tone="dark">Queue</Chip> : <Chip tone="green">Done</Chip>} onPress={open > 0 ? () => go('/queue') : undefined} />
+        <Row icon="person" title={open > 0 ? `${plural(open, 'person is', 'people are')} still open` : 'Nobody is still open'} sub={open > 0 ? 'Finish or book them' : 'Every visit is finished'} right={open > 0 ? <Chip tone="main">Queue</Chip> : <Chip tone="green">Done</Chip>} onPress={open > 0 ? () => go('/queue') : undefined} />
         <Row icon="phone" title="Calls and home visits made" right={String(calls)} onPress={() => go('/follow-up')} />
-        <Row icon="kit" title="Urine tests left" sub={`${supplies.cups} cups, ${supplies.cards} cards`} last right={<Chip tone={low ? 'amber' : 'green'}>{supplies.urineTests}</Chip>} />
+        <Row icon="kit" title="Urine tests left" sub={`${supplies.cups} cups, ${supplies.cards} cards`} right={<Chip tone={low ? 'amber' : 'green'}>{supplies.urineTests}</Chip>} />
       </Card>
     </Screen>
   );
@@ -67,6 +71,6 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 10 },
-  kind: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 64, paddingRight: 14, paddingVertical: 5 },
-  lastKind: { paddingBottom: 10 },
+  kinds: { gap: 9 },
+  kind: { flexDirection: 'row', justifyContent: 'space-between' },
 });

@@ -54,14 +54,14 @@ export default function RecordContact() {
       <Who person={person} />
       <Hint>Ask for the card number first. Do not say what the visit is about until you know who is speaking.</Hint>
       <PlayButton ids={['callOpening', 'callMissed']} title="Play what to say" />
-      <Card pad={4}>
+      <Card pad={6}>
         <Segmented label="Type of contact" options={[{ value: 'call', label: 'Call' }, { value: 'visit', label: 'Home visit' }]} value={type} onChange={(t) => { setType(t); setResult(null); }} />
       </Card>
       <Card title="What happened?"><PickList options={results[type]} value={result} onChange={setResult} /></Card>
       {result === 'willCome' ? (
         <Card title={`New date: ${longDate(day)}`} pad={10}>
           <View style={styles.days}>
-            {days.map((d) => <Chip key={d} tone={d === day ? 'dark' : 'grey'} label={longDate(d)} onPress={() => setDay(d)}>{`${weekday(d).slice(0, 3)} ${new Date(d).getDate()}`}</Chip>)}
+            {days.map((d) => <Chip key={d} tone={d === day ? 'main' : 'grey'} label={longDate(d)} onPress={() => setDay(d)}>{`${weekday(d).slice(0, 3)} ${new Date(d).getDate()}`}</Chip>)}
           </View>
         </Card>
       ) : null}

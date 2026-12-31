@@ -26,7 +26,7 @@ export default function LostPhone() {
       <Card title="What to do">
         {supervisor ? <Row icon="phone" title={`Call ${supervisor.name}`} sub={supervisor.phone} onPress={() => void callNumber(supervisor.phone)} /> : null}
         <Row icon="shield" title="Report it here" sub="The lost phone is signed out" />
-        <Row icon="person" title="Sign in on a new phone" sub="Your sent records come back" last />
+        <Row icon="person" title="Sign in on a new phone" sub="Your sent records come back" />
       </Card>
       {sent ? <Note tone="green">Reported. The other phone is signed out the next time it has internet.</Note> : null}
       {error ? <Note tone="red">{error}</Note> : null}

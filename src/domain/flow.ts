@@ -68,21 +68,21 @@ export function nextStep(v: Visit, now: number): Step {
     return { key: 'handover', screen: 'handover', label: 'Emergency', detail: 'Send to hospital now', tone: 'red', priority: 0 };
   }
   if (!v.consent) {
-    return { key: 'consent', screen: 'consent', label: 'Start', detail: 'Just arrived', tone: 'dark', priority: 70 };
+    return { key: 'consent', screen: 'consent', label: 'Start', detail: 'Just arrived', tone: 'main', priority: 70 };
   }
   if (v.danger === undefined) {
-    return { key: 'danger', screen: 'danger', label: 'Danger check', detail: 'Agreed to the test', tone: 'dark', priority: 60 };
+    return { key: 'danger', screen: 'danger', label: 'Danger check', detail: 'Agreed to the test', tone: 'main', priority: 60 };
   }
   if (!answeredAll(v.answers)) {
-    return { key: 'questions', screen: 'questions', label: 'Ask questions', detail: 'Questions not finished', tone: 'dark', priority: 61 };
+    return { key: 'questions', screen: 'questions', label: 'Ask questions', detail: 'Questions not finished', tone: 'main', priority: 61 };
   }
   if (v.kind !== 'bpRecheck' && !v.delay) {
-    return { key: 'delay', screen: 'delay', label: 'Urine today?', detail: 'Check if urine can be tested', tone: 'dark', priority: 51 };
+    return { key: 'delay', screen: 'delay', label: 'Urine today?', detail: 'Check if urine can be tested', tone: 'main', priority: 51 };
   }
 
   const urineOpen = needsUrine(v) && !v.urine;
   if (urineOpen && v.urineReadyAt === undefined) {
-    return { key: 'collect', screen: 'collect', label: 'Collect urine', detail: 'Cup not tested yet', tone: 'dark', priority: 50 };
+    return { key: 'collect', screen: 'collect', label: 'Collect urine', detail: 'Cup not tested yet', tone: 'main', priority: 50 };
   }
 
   const ready: Step[] = [];
@@ -93,7 +93,7 @@ export function nextStep(v: Visit, now: number): Step {
     if (step === 'measure' || step === 'restAndRepeat') {
       const again = step === 'restAndRepeat';
       if (v.restEndsAt === undefined) {
-        ready.push({ key: 'collect', screen: 'collect', label: 'Start rest', detail: 'Five minutes of rest first', tone: 'dark', priority: 49 });
+        ready.push({ key: 'collect', screen: 'collect', label: 'Start rest', detail: 'Five minutes of rest first', tone: 'main', priority: 49 });
       } else if (now >= v.restEndsAt) {
         ready.push({
           key: again ? 'highReading' : 'bloodPressure',

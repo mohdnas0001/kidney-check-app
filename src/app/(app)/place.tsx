@@ -36,16 +36,16 @@ export default function PlaceScreen() {
       <Hint>{fullDate(now)}</Hint>
       {info ? (
         <Card title="Your places">
-          {info.places.map((p, i) => (
-            <Row key={p.id} icon={icons[p.kind]} title={p.name} sub={p.detail} last={i === info.places.length - 1} onPress={() => start(p.id)} right={p.assigned ? <Chip tone="green">Assigned</Chip> : undefined} />
+          {info.places.map((p) => (
+            <Row key={p.id} icon={icons[p.kind]} title={p.name} sub={p.detail} onPress={() => start(p.id)} right={p.assigned ? <Chip tone="green">Assigned</Chip> : undefined} />
           ))}
         </Card>
       ) : null}
       <Card title="Ready for no internet">
         {loadedAt ? (
-          <Row icon="cloud" title="Your list is on this phone" sub={`Updated at ${clock(loadedAt)}`} last right={<Chip tone="green">Saved</Chip>} />
+          <Row icon="cloud" title="Your list is on this phone" sub={`Updated at ${clock(loadedAt)}`} right={<Chip tone="green">Saved</Chip>} />
         ) : (
-          <Row icon="cloud" title={error ? 'Your list is not on this phone yet' : 'Getting your list'} sub="You need internet for this step only" last right={error ? <Chip tone="red">Not saved</Chip> : <ActivityIndicator color={colors.sageDark} />} />
+          <Row icon="cloud" title={error ? 'Your list is not on this phone yet' : 'Getting your list'} sub="You need internet for this step only" right={error ? <Chip tone="red">Not saved</Chip> : <ActivityIndicator color={colors.leafDark} />} />
         )}
       </Card>
       {error ? <Note tone="red">{error}</Note> : null}

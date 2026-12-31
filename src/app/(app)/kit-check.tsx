@@ -38,18 +38,18 @@ export default function KitCheck() {
       <Header title="Check your equipment" back="/place" />
       <Card title="Before the first person">
         <Row icon="kit" title={`Urine tests: ${supplies.urineTests}`} sub={`Batch ${kit.urineBatch}, expires ${fullDate(kit.urineExpires).replace(/^\w+ /, '')}`} right={<Chip tone={expired ? 'red' : 'green'}>{expired ? 'Expired' : 'Good'}</Chip>} />
-        <Row icon="cuff" title="Blood pressure monitor" sub={monitorOk ? `${kit.monitor}, works and is charged` : `Switch on ${kit.monitor} and try it`} right={monitorOk ? <Chip tone="green">Good</Chip> : <Chip tone="dark" label="The monitor works" onPress={() => setMonitorOk(true)}>It works</Chip>} />
+        <Row icon="cuff" title="Blood pressure monitor" sub={monitorOk ? `${kit.monitor}, works and is charged` : `Switch on ${kit.monitor} and try it`} right={monitorOk ? <Chip tone="green">Good</Chip> : <Chip tone="main" label="The monitor works" onPress={() => setMonitorOk(true)}>It works</Chip>} />
         <Row icon="battery" title="Phone battery" sub={battery === null ? 'Check it on your phone' : battery < 30 ? 'Charge it before you start' : 'Enough for the day'} right={<Chip tone={battery === null ? 'grey' : battery < 30 ? 'amber' : 'green'}>{battery === null ? 'Not known' : `${battery}%`}</Chip>} />
-        <Row icon="cup" title="Cups and cards" sub={`${supplies.cups} cups, ${supplies.cards} cards left`} right={<Chip tone={low ? 'amber' : 'green'}>{low ? 'Low' : 'Good'}</Chip>} last={alerts === 'unsupported'} />
+        <Row icon="cup" title="Cups and cards" sub={`${supplies.cups} cups, ${supplies.cards} cards left`} right={<Chip tone={low ? 'amber' : 'green'}>{low ? 'Low' : 'Good'}</Chip>} />
         {alerts === 'unsupported' ? null : (
           <Row
-            icon="bell" title="Alerts" sub={alerts === 'granted' ? 'The app can call you back' : 'You will not hear the timers'} last
-            right={alerts === 'granted' ? <Chip tone="green">On</Chip> : <Chip tone="dark" label="Turn on alerts" onPress={() => void askAlertPermission().then(setAlerts)}>Turn on</Chip>}
+            icon="bell" title="Alerts" sub={alerts === 'granted' ? 'The app can call you back' : 'You will not hear the timers'}
+            right={alerts === 'granted' ? <Chip tone="green">On</Chip> : <Chip tone="main" label="Turn on alerts" onPress={() => void askAlertPermission().then(setAlerts)}>Turn on</Chip>}
           />
         )}
       </Card>
       <Card title="Emergency contact on duty" right={<Chip tone={doctor.onDuty ? 'green' : 'red'}>{doctor.onDuty ? 'On duty' : 'Nobody'}</Chip>}>
-        <Row icon="hospital" title={doctor.name} sub={`${doctor.hospital}, ${doctor.phone}`} last right={<Chip tone={called ? 'green' : 'dark'} label="Test call" onPress={() => { setCalled(true); void callNumber(doctor.phone); }}>{called ? 'Called' : 'Test call'}</Chip>} />
+        <Row icon="hospital" title={doctor.name} sub={`${doctor.hospital}, ${doctor.phone}`} right={<Chip tone={called ? 'green' : 'main'} label="Test call" onPress={() => { setCalled(true); void callNumber(doctor.phone); }}>{called ? 'Called' : 'Test call'}</Chip>} />
       </Card>
       <Note>You cannot start without an emergency contact. Test-call the number each morning.</Note>
     </Screen>

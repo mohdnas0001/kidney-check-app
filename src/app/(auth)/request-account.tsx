@@ -20,7 +20,7 @@ export default function RequestAccount() {
         <Card title="What happens now">
           <Row icon="person" title="A supervisor checks who you are" />
           <Row icon="message" title="You get a message with your first password" />
-          <Row icon="shield" title="You sign in and create your PIN" last />
+          <Row icon="shield" title="You sign in and create your PIN" />
         </Card>
       </Screen>
     );

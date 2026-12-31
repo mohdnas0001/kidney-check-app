@@ -37,7 +37,7 @@ export function CodeInput({ value, onChange, error }: { value: string; onChange:
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   box: { flex: 1, height: 62, borderRadius: 18, borderWidth: 1, borderColor: colors.field, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  now: { borderColor: colors.sageDark, boxShadow: '0px 0px 0px 3px rgba(44,106,80,0.16)' },
+  now: { borderColor: colors.leafDark, boxShadow: '0px 0px 0px 3px rgba(142,210,122,0.3)' },
   error: { borderColor: colors.red },
   digit: { fontFamily: fonts.head, fontSize: 26, lineHeight: 32, ...tabular },
   input: { ...StyleSheet.absoluteFill, opacity: 0.02, outlineWidth: 0 },

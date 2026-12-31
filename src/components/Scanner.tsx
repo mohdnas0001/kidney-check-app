@@ -32,7 +32,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
   const live = permission?.granted && Platform.OS !== 'web';
   return (
     <View style={styles.box}>
-      <LinearGradient colors={['#2F6B52', '#143527']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#3E8E4A', '#12391F']} style={StyleSheet.absoluteFill} />
       {live ? <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => read(data)} /> : null}
       <View style={styles.frame}>
         <Svg width={FRAME} height={FRAME} viewBox="0 0 230 230" style={StyleSheet.absoluteFill}>
@@ -40,7 +40,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
         </Svg>
         {live ? null : <Icon name="card" size={84} />}
         <Animated.View style={[styles.beam, beam]}>
-          <LinearGradient colors={['rgba(157,227,186,0)', 'rgba(157,227,186,0.95)', 'rgba(157,227,186,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.beamFill} />
+          <LinearGradient colors={['rgba(183,240,160,0)', 'rgba(183,240,160,0.95)', 'rgba(183,240,160,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.beamFill} />
         </Animated.View>
       </View>
       <View style={styles.bottom}>
@@ -55,7 +55,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
 }
 
 const styles = StyleSheet.create({
-  box: { height: HEIGHT, borderRadius: 32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF' },
+  box: { height: HEIGHT, borderRadius: 32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF' },
   frame: { width: FRAME, height: FRAME, marginBottom: 34, alignItems: 'center', justifyContent: 'center' },
   beam: { position: 'absolute', top: 0, left: 14, right: 14, height: 4 },
   beamFill: { flex: 1, borderRadius: 2 },

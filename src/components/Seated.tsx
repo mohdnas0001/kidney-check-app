@@ -22,13 +22,13 @@ export const SeatedChecks = () => (
 export function Seated({ sex }: { sex: Sex }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const paint = (name: string) => `url(#${id}-${name})`;
-  const cloth = paint(sex === 'female' ? 'violet' : 'sage');
+  const cloth = paint(sex === 'female' ? 'violet' : 'leaf');
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityRole="image" accessibilityLabel="A person sits with the back supported, feet flat, and the arm resting on a table at heart level" style={styles.stage}>
         <Svg width="100%" height="100%" viewBox="0 0 320 188">
           <Defs>
-            <LinearGradient id={`${id}-sage`} x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#8CC5A6" /><Stop offset="1" stopColor="#3E7D5F" /></LinearGradient>
+            <LinearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#A9DF98" /><Stop offset="1" stopColor="#4B9A48" /></LinearGradient>
             <LinearGradient id={`${id}-violet`} x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#B4A2F0" /><Stop offset="1" stopColor="#6B53C0" /></LinearGradient>
             <LinearGradient id={`${id}-wood`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#E3BE8E" /><Stop offset="1" stopColor="#BD8D55" /></LinearGradient>
             <LinearGradient id={`${id}-blue`} x1="0" y1="0" x2="0.3" y2="1"><Stop offset="0" stopColor="#8FBFF7" /><Stop offset="1" stopColor="#2F6FD0" /></LinearGradient>
@@ -54,7 +54,7 @@ export function Seated({ sex }: { sex: Sex }) {
           ) : (
             <Path d="M86 37c0-13 7-18 17-18s16 6 16 13c-9 0-22 1-33 5z" fill="#F4F7F5" stroke="#C6D0CB" strokeWidth={1.5} />
           )}
-          {sex === 'female' ? null : <Path d="M88 33c9-3 20-4 30-4" fill="none" stroke="#3E7D5F" strokeWidth={2.5} />}
+          {sex === 'female' ? null : <Path d="M88 33c9-3 20-4 30-4" fill="none" stroke="#4B9A48" strokeWidth={2.5} />}
           {/* level of the heart */}
           <Path d="M112 97H196" stroke={colors.red} strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" />
           <Path d="M104 104c-6-4-8-7-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-2 6-8 10z" fill="#EC5B50" stroke="#FFFFFF" strokeWidth={1.5} />
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   stage: { aspectRatio: 320 / 188, maxHeight: 200, borderRadius: 18, backgroundColor: '#EEF5F1', paddingHorizontal: 6 },
   checks: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, paddingHorizontal: 4, paddingVertical: 4 },
   check: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  count: { fontFamily: fonts.headBold, fontSize: 12.5, lineHeight: 16, color: colors.sageInk },
-  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
+  count: { fontFamily: fonts.headBold, fontSize: 12.5, lineHeight: 16, color: colors.leafInk },
+  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.leafSoft, alignItems: 'center', justifyContent: 'center' },
   word: { flex: 1, minWidth: 0, fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
 });

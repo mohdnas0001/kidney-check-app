@@ -23,14 +23,14 @@ export default withVisit(function Delay({ visit, person }) {
   );
 
   return (
-    <Screen footer={<Button title={!wait ? 'Collect urine' : onlyUrine ? 'Book another day' : 'Rest, then blood pressure'} onPress={next} />}>
+    <Screen still={2} footer={<Button title={!wait ? 'Collect urine' : onlyUrine ? 'Book another day' : 'Rest, then blood pressure'} onPress={next} />}>
       <Header title="Can we test urine today?" back="/queue" />
       <VisitTop person={person} stage="Tests" share={0.1} />
       <Hint>These can change the result for a short time. Switch on any that is true today.</Hint>
       <Card title="Today">
         <Row icon="fever" title="Fever" right={toggle('fever', 'Fever')} />
-        <Row icon="cup" title="Burning or infection when passing urine" right={toggle('infection', 'Burning or infection when passing urine')} last={!woman} />
-        {woman ? <Row icon="calendar" title="Period" right={toggle('period', 'Period')} last /> : null}
+        <Row icon="cup" title="Burning or infection when passing urine" right={toggle('infection', 'Burning or infection when passing urine')} />
+        {woman ? <Row icon="calendar" title="Period" right={toggle('period', 'Period')} /> : null}
       </Card>
       {wait ? (
         <Note tone="amber">{onlyUrine ? 'Do the urine test on another day.' : 'Do the urine test on another day. Blood pressure can still be checked now.'}</Note>

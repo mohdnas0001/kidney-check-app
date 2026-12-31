@@ -56,7 +56,7 @@ export default function AlertSettings() {
           {...phoneRow}
           right={
             permission === 'granted' ? <Chip tone="green">On</Chip>
-            : permission === 'ask' ? <Chip tone="dark" label="Allow alerts" onPress={() => void askAlertPermission().then(setPermission)}>Allow</Chip>
+            : permission === 'ask' ? <Chip tone="main" label="Allow alerts" onPress={() => void askAlertPermission().then(setPermission)}>Allow</Chip>
             : permission === 'blocked' ? <Chip tone="amber" label="Open phone settings" onPress={() => void Linking.openSettings()}>Open settings</Chip>
             : <Chip>Browser</Chip>
           }
@@ -64,26 +64,26 @@ export default function AlertSettings() {
         {exact === 'notNeeded' ? null : (
           <Row
             icon="clock" title="Timers on the exact minute" sub={exact === 'granted' ? 'Allowed' : 'Without this, a timer alert can come late'}
-            right={exact === 'granted' ? <Chip tone="green">On</Chip> : <Chip tone="dark" label="Allow exact timers" onPress={() => void askExactPermission().then(setExact)}>Allow</Chip>}
+            right={exact === 'granted' ? <Chip tone="green">On</Chip> : <Chip tone="main" label="Allow exact timers" onPress={() => void askExactPermission().then(setExact)}>Allow</Chip>}
           />
         )}
         <Row icon="bell" title="All alerts" right={<Toggle label="All alerts" value={s.enabled} onChange={(enabled) => update({ enabled })} />} />
         <Row
-          icon="message" title="Sound" sub="Urgent alerts always make a sound" last
+          icon="message" title="Sound" sub="Urgent alerts always make a sound"
           right={<Toggle label="Sound" value={s.sound} disabled={!s.enabled} onChange={(sound) => { forgetPlannedAlerts(); update({ sound }); if (sound) chime('normal'); }} />}
         />
       </Card>
       {s.enabled ? null : <Note tone="red">Every alert is off, also the emergency ones. You will not be called back to a person.</Note>}
       <Card title="Alert me about">
-        {kinds.map((k, i) => (
+        {kinds.map((k) => (
           <Row
-            key={k.key} icon={categoryIcon[k.key]} title={k.title} sub={k.sub} last={i === kinds.length - 1}
+            key={k.key} icon={categoryIcon[k.key]} title={k.title} sub={k.sub}
             right={<Toggle label={k.title} value={s.enabled && (k.key === 'emergency' || s.categories[k.key])} disabled={!s.enabled || k.key === 'emergency'} onChange={(v) => update({ categories: { ...s.categories, [k.key]: v } })} />}
           />
         ))}
       </Card>
       <Card title="Quiet hours">
-        <Row icon="moon" title="No normal alerts at night" sub="They wait until morning" last={!s.quietHours} right={<Toggle label="Quiet hours" value={s.quietHours} disabled={!s.enabled} onChange={(quietHours) => update({ quietHours })} />} />
+        <Row icon="moon" title="No normal alerts at night" sub="They wait until morning" right={<Toggle label="Quiet hours" value={s.quietHours} disabled={!s.enabled} onChange={(quietHours) => update({ quietHours })} />} />
         {s.quietHours ? (
           <View style={styles.range}>
             <Hours label="From" value={s.quietFrom} onChange={(quietFrom) => update({ quietFrom })} />

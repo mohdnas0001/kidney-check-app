@@ -12,7 +12,7 @@ import { success, warn } from '../../../services/haptics';
 import { keepRecording, removeRecording } from '../../../services/recordings';
 import { playPhrases, stopVoice, useVoice } from '../../../services/voice';
 import { useApp } from '../../../store';
-import { colors, fonts } from '../../../theme';
+import { colors, fonts, radius } from '../../../theme';
 
 const MAX_SECONDS = 40;
 
@@ -45,12 +45,12 @@ function Phrase({ id, open, onOpen, recording, onRecord, onStop, seconds }: {
           {recording ? (
             <Button title={`Stop, ${countdown(seconds * 1000)}`} icon="stop" kind="red" compact onPress={onStop} style={styles.grow} />
           ) : (
-            <Button title={saved ? 'Record again' : 'Record'} icon="mic" kind="sage" compact onPress={onRecord} style={styles.grow} />
+            <Button title={saved ? 'Record again' : 'Record'} icon="mic" kind="main" compact onPress={onRecord} style={styles.grow} />
           )}
           {(saved || shipped) && !recording ? <Button title={playing ? 'Stop' : 'Play'} icon={playing ? 'stop' : 'play'} kind="light" compact onPress={() => (playing ? stopVoice() : void playPhrases([id], 'ha'))} style={styles.grow} /> : null}
           {saved && !recording ? <Press accessibilityRole="button" accessibilityLabel="Delete this recording" onPress={erase} style={styles.bin}><Line name="bin" color={colors.red} /></Press> : null}
           {saved && !recording ? (
-            <Button title={saved.checked ? 'Checked by a Hausa speaker' : 'Mark as checked by a Hausa speaker'} icon="check" kind={saved.checked ? 'dark' : 'light'} compact onPress={() => checkRecording(id, !saved.checked)} style={styles.full} />
+            <Button title={saved.checked ? 'Checked by a Hausa speaker' : 'Mark as checked by a Hausa speaker'} icon="check" kind={saved.checked ? 'main' : 'light'} compact onPress={() => checkRecording(id, !saved.checked)} style={styles.full} />
           ) : null}
         </View>
       ) : null}
@@ -146,15 +146,15 @@ export default function VoiceStudio() {
 }
 
 const styles = StyleSheet.create({
-  phrase: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 4 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8 },
+  phrase: { borderRadius: radius.inner, backgroundColor: colors.inner },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 13 },
   words: { flex: 1, minWidth: 0, gap: 3 },
   ha: { fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 21 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingBottom: 12 },
   grow: { flexGrow: 1 },
   full: { flexBasis: '100%' },
   bin: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBDFDC' },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.track, overflow: 'hidden', marginTop: 10 },
-  fill: { height: 10, borderRadius: 5, backgroundColor: colors.sageDark },
+  fill: { height: 10, borderRadius: 5, backgroundColor: '#7AC665' },
 });

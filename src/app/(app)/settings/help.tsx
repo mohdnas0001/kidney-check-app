@@ -44,7 +44,7 @@ export default function Help() {
       <Header title="How to use the app" back="/settings" />
       {parts.map((p) => (
         <Card key={p.title} title={p.title}>
-          {p.steps.map((s, i) => <Row key={s.title} icon={s.icon} title={s.title} sub={s.sub} last={i === p.steps.length - 1} />)}
+          {p.steps.map((s) => <Row key={s.title} icon={s.icon} title={s.title} sub={s.sub} />)}
         </Card>
       ))}
       <Note>This app does not say who has kidney disease. It finds people who need another test or the clinic.</Note>

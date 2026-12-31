@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
   sign: { width: 84, height: 84, borderRadius: 30, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 35, lineHeight: 41, letterSpacing: -1, textAlign: 'center' },
   sub: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
-  call: { minHeight: 66, borderRadius: 33 },
+  call: { minHeight: 66 },
   reason: { gap: 4 },
 });

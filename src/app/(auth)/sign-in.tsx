@@ -43,8 +43,8 @@ export default function SignIn() {
       </View>
       <Card title="Demo account">
         <Row
-          icon="person" title={DEMO_LOGIN.phone} sub={`Password: ${DEMO_LOGIN.password}`} last
-          right={<Chip tone="dark" label="Fill in the demo account" onPress={() => { setPhone(DEMO_LOGIN.phone); setPassword(DEMO_LOGIN.password); }}>Fill in</Chip>}
+          icon="person" title={DEMO_LOGIN.phone} sub={`Password: ${DEMO_LOGIN.password}`}
+          right={<Chip tone="main" label="Fill in the demo account" onPress={() => { setPhone(DEMO_LOGIN.phone); setPassword(DEMO_LOGIN.password); }}>Fill in</Chip>}
         />
       </Card>
     </Screen>

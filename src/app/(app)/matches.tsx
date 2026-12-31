@@ -17,11 +17,11 @@ export default function Matches() {
     <Screen footer={<Button title={matches.length > 0 ? 'None of these, add new' : 'Add a new person'} icon="plus" disabled={!enough} onPress={() => go(`/new-person?name=${encodeURIComponent(text.trim())}`)} />}>
       <Header title={matches.length > 0 ? 'Is it one of these?' : 'Check the name first'} back="/scan" />
       <Hint>Check before you add someone new. One person should have one record.</Hint>
-      <Card pad={12}><Field label="Name or last 4 phone numbers" value={text} onChangeText={setText} autoCapitalize="words" placeholder="For example Hauwa Sani" /></Card>
+      <Field search label="Name or last 4 phone numbers" value={text} onChangeText={setText} autoCapitalize="words" placeholder="For example Hauwa Sani" />
       {matches.length > 0 ? (
         <Card title="Close matches">
-          {matches.map((p, i) => (
-            <Row key={p.id} left={<Avatar name={p.name} />} title={p.name} sub={`${ageText(p)}, ${p.ward}, ${phoneEnding(p)}`} last={i === matches.length - 1} onPress={() => go(`/person/${p.id}`)} />
+          {matches.map((p) => (
+            <Row key={p.id} left={<Avatar name={p.name} />} title={p.name} sub={`${ageText(p)}, ${p.ward}, ${phoneEnding(p)}`} onPress={() => go(`/person/${p.id}`)} />
           ))}
         </Card>
       ) : enough ? (

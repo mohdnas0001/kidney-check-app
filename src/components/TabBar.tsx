@@ -1,45 +1,54 @@
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { followUpList } from '../domain/followUp';
 import { useApp } from '../store';
-import { colors, fonts, shadowStrong } from '../theme';
+import { colors, fonts, glow, gradients, shadowStrong } from '../theme';
 import { Line, type LineName } from './Icon';
+import { EASE } from './Motion';
 import { Orb } from './Orb';
-import { go, Press, Text } from './ui';
+import { Press } from './Press';
+import { go, Text } from './ui';
 
-/** `wide` is the room for the icon and the word while the tab is open. */
-const TABS: Record<string, { icon: LineName; label: string; wide: number }> = {
-  queue: { icon: 'queue', label: 'Queue', wide: 112 },
-  'follow-up': { icon: 'follow', label: 'Follow-up', wide: 134 },
-  today: { icon: 'day', label: 'Today', wide: 110 },
+const TABS: Record<string, { icon: LineName; label: string }> = {
+  queue: { icon: 'queue', label: 'Queue' },
+  'follow-up': { icon: 'follow', label: 'Follow-up' },
+  today: { icon: 'day', label: 'Today' },
 };
 
-const NARROW = 54;
+const WIDTH = 78;
+const HEIGHT = 60;
+const GAP = 6;
 
-function Tab({ on, icon, label, wide, dot, onPress }: { on: boolean; icon: LineName; label: string; wide: number; dot: boolean; onPress: () => void }) {
-  const w = useSharedValue(on ? 1 : 0);
+/** The green pill behind the open tab. Its front edge is quicker than its back edge, so it stretches while it moves. */
+function Slider({ at }: { at: number }) {
+  const front = useSharedValue(at);
+  const back = useSharedValue(at);
   useEffect(() => {
-    w.value = withSpring(on ? 1 : 0, { duration: 380, dampingRatio: 0.82 });
-  }, [on, w]);
-  const box = useAnimatedStyle(() => ({ width: NARROW + (wide - NARROW) * w.value }));
-  const fill = useAnimatedStyle(() => ({ opacity: w.value }));
+    front.set(withTiming(at, { duration: 240, easing: EASE }));
+    back.set(withTiming(at, { duration: 460, easing: EASE }));
+  }, [at, front, back]);
+  const pill = useAnimatedStyle(() => ({
+    left: Math.min(front.value, back.value) * (WIDTH + GAP),
+    width: WIDTH + Math.abs(front.value - back.value) * (WIDTH + GAP),
+  }));
+  return <Animated.View style={[styles.slider, pill]}><LinearGradient colors={gradients.leaf} style={styles.sliderFill} /></Animated.View>;
+}
+
+function Tab({ on, icon, label, dot, onPress }: { on: boolean; icon: LineName; label: string; dot: boolean; onPress: () => void }) {
+  const ink = on ? colors.onLeaf : colors.ink;
   return (
-    <Animated.View style={box}>
-      <Press accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={onPress} style={styles.tab}>
-        <Animated.View style={[styles.active, fill]} />
-        <View><Line name={icon} size={23} color={on ? '#FFFFFF' : colors.ink} /></View>
-        {on ? <Text maxFontSizeMultiplier={1} numberOfLines={1} color="#FFFFFF" style={styles.word}>{label}</Text> : null}
-        {dot && !on ? <View style={styles.dot} /> : null}
-      </Press>
-    </Animated.View>
+    <Press accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={onPress} shrink={0.92} style={styles.tab}>
+      <View><Line name={icon} size={22} color={ink} width={on ? 2.4 : 2} /></View>
+      <Text maxFontSizeMultiplier={1} numberOfLines={1} color={ink} style={styles.word}>{label}</Text>
+      {dot && !on ? <View style={styles.dot} /> : null}
+    </Press>
   );
 }
 
-/** The floating pill from the reference designs, with the round scan button beside it. */
+/** Three raised tabs with the round scan button beside them. */
 export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const appointments = useApp((s) => s.appointments);
   const people = useApp((s) => s.people);
@@ -49,16 +58,17 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-      <LinearGradient pointerEvents="none" colors={['rgba(223,230,226,0)', 'rgba(223,230,226,0.96)']} style={StyleSheet.absoluteFill} />
-      <View style={styles.pill}>
-        <BlurView intensity={40} tint="light" style={styles.blur} />
+      <LinearGradient pointerEvents="none" colors={['rgba(238,242,240,0)', 'rgba(238,242,240,0.96)']} locations={[0, 0.55]} style={StyleSheet.absoluteFill} />
+      <View style={styles.tabs}>
+        {state.routes.map((r, i) => (TABS[r.name] ? <View key={r.key} style={[styles.back, { left: i * (WIDTH + GAP) }]} /> : null))}
+        <Slider at={state.index} />
         {state.routes.map((route, i) => {
           const tab = TABS[route.name];
           if (!tab) return null;
           const on = state.index === i;
           return (
             <Tab
-              key={route.key} on={on} icon={tab.icon} label={tab.label} wide={tab.wide} dot={route.name === 'follow-up' && late}
+              key={route.key} on={on} icon={tab.icon} label={tab.label} dot={route.name === 'follow-up' && late}
               onPress={() => {
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!on && !event.defaultPrevented) navigateToTab(route.key);
@@ -67,20 +77,21 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
           );
         })}
       </View>
-      <Press accessibilityRole="button" accessibilityLabel="Scan a card or add a person" onPress={() => go('/scan')} style={styles.scan}>
-        <Orb size={70} icon="scan" iconSize={28} />
+      <Press accessibilityRole="button" accessibilityLabel="Scan a card or add a person" onPress={() => go('/scan')} shrink={0.92} style={styles.scan}>
+        <Orb size={64} icon="scan" iconSize={27} />
       </Press>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 34, flexDirection: 'row', justifyContent: 'center', gap: 12 },
-  pill: { flexDirection: 'row', gap: 2, padding: 5, borderRadius: 36, borderWidth: 1, borderColor: colors.white, backgroundColor: 'rgba(255,255,255,0.9)', ...shadowStrong },
-  blur: { ...StyleSheet.absoluteFill, borderRadius: 36, overflow: 'hidden' },
-  tab: { height: 58, borderRadius: 29, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  word: { fontFamily: fonts.semi, fontSize: 14.5, lineHeight: 19 },
-  active: { ...StyleSheet.absoluteFill, borderRadius: 30, backgroundColor: colors.ink },
-  dot: { position: 'absolute', top: 14, right: 13, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.inner },
-  scan: { borderRadius: 36 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  tabs: { flexDirection: 'row', gap: GAP },
+  back: { position: 'absolute', top: 0, width: WIDTH, height: HEIGHT, borderRadius: HEIGHT / 2, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.white, ...shadowStrong },
+  slider: { position: 'absolute', top: 0, height: HEIGHT, borderRadius: HEIGHT / 2, ...glow.leaf },
+  sliderFill: { ...StyleSheet.absoluteFill, borderRadius: HEIGHT / 2, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)' },
+  tab: { width: WIDTH, height: HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  word: { fontFamily: fonts.semi, fontSize: 12, lineHeight: 15 },
+  dot: { position: 'absolute', top: 9, right: 23, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.inner },
+  scan: { borderRadius: 32 },
 });

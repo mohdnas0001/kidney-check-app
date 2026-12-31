@@ -1,10 +1,11 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { phrases, type PhraseId } from '../i18n/phrases';
 import { playPhrases, stopVoice, useVoice } from '../services/voice';
 import { useApp } from '../store';
-import { colors, fonts } from '../theme';
+import { colors, fonts, gradients, shadow } from '../theme';
 import { Line } from './Icon';
 import { go, Press, Text } from './ui';
 
@@ -22,7 +23,7 @@ function Bar({ index, height, on }: { index: number; height: number; on: boolean
     return () => cancelAnimation(scale);
   }, [scale, index, on]);
   const style = useAnimatedStyle(() => ({ transform: [{ scaleY: scale.value }] }));
-  return <Animated.View style={[styles.bar, { height: 24 * height, backgroundColor: on ? '#FFFFFF' : '#8DBBA5' }, style]} />;
+  return <Animated.View style={[styles.bar, { height: 24 * height, backgroundColor: on ? colors.leafDark : '#A9D79C' }, style]} />;
 }
 
 /** Plays phrases in the language of the person. Says so clearly when a recording does not exist yet. */
@@ -39,9 +40,9 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
   const label = on ? 'Stop' : (title ?? (lang === 'ha' ? 'Play in Hausa' : 'Play in English'));
   return (
     <View style={styles.wrap}>
-      <Press accessibilityRole="button" accessibilityLabel={label} onPress={() => (on ? stopVoice() : void playPhrases(ids, lang))} style={[styles.button, on ? styles.on : null]}>
-        <View style={[styles.round, on ? styles.roundOn : null]}><Line name={on ? 'stop' : 'play'} size={18} color={on ? colors.sageDark : '#FFFFFF'} width={2.4} /></View>
-        <Text style={styles.text} color={on ? '#FFFFFF' : colors.sageInk}>{label}</Text>
+      <Press accessibilityRole="button" accessibilityLabel={label} onPress={() => (on ? stopVoice() : void playPhrases(ids, lang))} ripple="rgba(142,210,122,0.35)" round={29} style={[styles.button, on ? styles.on : null]}>
+        <LinearGradient colors={gradients.leaf} style={styles.round}><Line name={on ? 'stop' : 'play'} size={18} color={colors.onLeaf} width={2.4} /></LinearGradient>
+        <Text style={styles.text} color={colors.leafInk}>{label}</Text>
         <View style={styles.wave}>{WAVE.map((h, i) => <Bar key={i} index={i} height={h} on={on} />)}</View>
       </Press>
       {none ? (
@@ -54,23 +55,22 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
 }
 
 /** The words for the person: the chosen language large, English under it when that is switched on. */
-export function Talk({ id, size = 24 }: { id: PhraseId; size?: number }) {
+export function Talk({ id, size = 24, center }: { id: PhraseId; size?: number; center?: boolean }) {
   const { patientLanguage, showEnglish } = useApp((s) => s.settings);
   const p = phrases[id];
   return (
     <View style={styles.talk}>
-      <Text accessibilityLanguage={patientLanguage} style={{ fontFamily: fonts.semi, fontSize: size, lineHeight: size * 1.3, letterSpacing: -0.2 }}>{p[patientLanguage]}</Text>
-      {patientLanguage === 'ha' && showEnglish ? <Text style={styles.english} color={colors.soft}>{p.en}</Text> : null}
+      <Text accessibilityLanguage={patientLanguage} center={center} style={{ fontFamily: fonts.head, fontSize: size, lineHeight: size * 1.28, letterSpacing: -0.3 }}>{p[patientLanguage]}</Text>
+      {patientLanguage === 'ha' && showEnglish ? <Text center={center} style={styles.english} color={colors.soft}>{p.en}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
-  button: { minHeight: 56, borderRadius: 28, backgroundColor: colors.sageSoft, paddingLeft: 7, paddingRight: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.sageDark, alignItems: 'center', justifyContent: 'center' },
-  roundOn: { backgroundColor: '#FFFFFF' },
-  on: { backgroundColor: colors.sageDark },
+  button: { minHeight: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1.5, borderColor: '#D3EDC9', paddingLeft: 6, paddingRight: 20, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow },
+  round: { width: 43, height: 43, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' },
+  on: { backgroundColor: colors.leafSoft, borderColor: colors.leaf },
   text: { flex: 1, minWidth: 0, fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 20 },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 26 },
   bar: { width: 3, borderRadius: 2 },

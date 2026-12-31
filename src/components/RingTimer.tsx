@@ -45,11 +45,11 @@ export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' 
         <Svg width={size} height={size} style={styles.svg}>
           <Defs>
             <LinearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#7CC5A0" />
-              <Stop offset="1" stopColor={colors.sageDark} />
+              <Stop offset="0" stopColor="#B4E5A4" />
+              <Stop offset="1" stopColor="#4FA640" />
             </LinearGradient>
           </Defs>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke={done ? tones.green.solid : '#E1E9E5'} strokeWidth={width} fill={done ? tones.green.bg : 'none'} />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={done ? tones.green.solid : '#E4ECE8'} strokeWidth={width} fill={done ? tones.green.bg : 'none'} />
           {done ? null : <Circle cx={size / 2} cy={size / 2} r={r - width - 3} fill="none" stroke="#B9C7C0" strokeWidth={5} strokeDasharray={[1.4, marks / 60 - 1.4]} />}
           {done ? null : (
             <AnimatedCircle

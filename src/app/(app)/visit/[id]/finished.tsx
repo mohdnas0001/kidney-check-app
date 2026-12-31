@@ -24,7 +24,7 @@ export default withVisit(function Finished({ visit, person }) {
     <Screen footer={<Button title="Next person" onPress={toQueue} />}>
       <View style={styles.top}>
         <Animated.View entering={ZoomIn.springify().damping(12)}>
-          <Pulse size={104} color={colors.sage}><Orb size={104} icon="check" iconSize={50} /></Pulse>
+          <Pulse size={104} color={colors.leaf}><Orb size={104} icon="check" iconSize={50} /></Pulse>
         </Animated.View>
         <Text variant="title" center>{booked.length > 0 ? `${firstName(person)} is booked` : `${firstName(person)} is finished`}</Text>
         <Text color={colors.soft} center>{offline ? 'Saved on this phone. It will be sent when there is internet.' : 'Saved on this phone. It goes to the clinic by itself.'}</Text>
@@ -32,15 +32,15 @@ export default withVisit(function Finished({ visit, person }) {
       {booked.length > 0 ? (
         <>
           <Card title="Write this on the card">
-            {booked.map((a, i) => <Row key={a.id} icon={a.kind === 'urine' ? 'cup' : a.kind === 'bp' ? 'cuff' : 'hospital'} title={longDate(a.at)} sub={`${bookingLabel[a.kind]}, ${a.place}`} last={i === booked.length - 1} />)}
+            {booked.map((a) => <Row key={a.id} icon={a.kind === 'urine' ? 'cup' : a.kind === 'bp' ? 'cuff' : 'hospital'} title={longDate(a.at)} sub={`${bookingLabel[a.kind]}, ${a.place}`} />)}
           </Card>
           <Card title={`Before ${firstName(person)} leaves`}>
             {needsCup ? <Row icon="cup" title="Clean cup given" right={<Toggle label="Clean cup given" value={cup} on="YES" off="NO" onChange={setCup} />} /> : null}
-            <Row icon="card" title="Dates written on the card" last right={<Toggle label="Dates written on the card" value={dates} on="YES" off="NO" onChange={setDates} />} />
+            <Row icon="card" title="Dates written on the card" right={<Toggle label="Dates written on the card" value={dates} on="YES" off="NO" onChange={setDates} />} />
           </Card>
         </>
       ) : (
-        <Card title="What to say"><Row icon="calendar" title="Come back in one year" sub="Sooner for any danger sign" last /></Card>
+        <Card title="What to say"><Row icon="calendar" title="Come back in one year" sub="Sooner for any danger sign" /></Card>
       )}
       <Button title="Show the card" icon="scan" kind="light" compact onPress={() => go(`/card/${visit.personId}`)} />
     </Screen>

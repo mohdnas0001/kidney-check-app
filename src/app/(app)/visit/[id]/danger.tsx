@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { AnswerButton } from '../../../../components/form';
+import { AnswerButton, Answers } from '../../../../components/form';
 import { Icon, type IconName, type LineName } from '../../../../components/Icon';
 import { PlayButton, Talk } from '../../../../components/PlayButton';
 import { Header, Note, Panel, Screen, Text } from '../../../../components/ui';
@@ -46,7 +46,7 @@ export default withVisit(function Danger({ visit, person }) {
 
   // On a small phone the question comes first, so it is never hidden behind the answers.
   return (
-    <Screen footer={<>{button('no')}{button('yes', true)}{button('unsure', true)}</>}>
+    <Screen still={2} footer={<Answers>{button('no')}{button('yes', true)}{button('unsure', true)}</Answers>}>
       <Header title="Danger check" back="/queue" />
       <VisitTop person={person} stage="Safety" />
       <Panel>
@@ -62,6 +62,6 @@ export default withVisit(function Danger({ visit, person }) {
 
 const styles = StyleSheet.create({
   signs: { flexDirection: 'row', gap: 8 },
-  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: '#FDEFED' },
+  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: '#FFF3F1', borderWidth: 1, borderColor: '#FBE0DC' },
   word: { fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 16 },
 });

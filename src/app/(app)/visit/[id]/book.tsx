@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { api, type FreePlaces } from '../../../../api';
 import { Toggle } from '../../../../components/form';
-import { Button, Card, Chip, Header, Note, Press, Row, Screen, Text } from '../../../../components/ui';
+import { Button, Card, Cell, Chip, Header, Note, Press, Row, Screen, Text } from '../../../../components/ui';
 import { bookingDays, planResult, reminderText, type NextAction } from '../../../../domain/rules';
 import { atHour, dayMonth, shortDate, weekday } from '../../../../domain/time';
 import type { Barriers, BookingKind } from '../../../../domain/types';
 import { replaceWith, withVisit } from '../../../../hooks/visitFlow';
-import { colors, fonts } from '../../../../theme';
+import { colors, fonts, glow, gradients } from '../../../../theme';
 import { useApp } from '../../../../store';
 
 /** Early-morning urine is tested first, so it gets the first hour. */
@@ -31,20 +33,21 @@ function DayPicker({ action, value, onChange }: { action: NextAction; value: num
   return (
     <Card
       title={`${action.title}, ${shortDate(value)}`}
-      right={offline ? <Chip>Places not known</Chip> : chosen === undefined ? <ActivityIndicator color={colors.sageDark} /> : <Chip tone={chosen === 0 ? 'red' : chosen < 4 ? 'amber' : 'green'}>{chosen === 0 ? 'Full' : `${chosen} left`}</Chip>}
+      right={offline ? <Chip>Places not known</Chip> : chosen === undefined ? <ActivityIndicator color={colors.leafDark} /> : <Chip tone={chosen === 0 ? 'red' : chosen < 4 ? 'amber' : 'green'}>{chosen === 0 ? 'Full' : `${chosen} left`}</Chip>}
     >
-      <View accessibilityRole="radiogroup" style={styles.days}>
+      <Cell pad={7}><View accessibilityRole="radiogroup" style={styles.days}>
         {days.map((day) => {
           const on = day === value;
           const full = left(day) === 0;
           return (
-            <Press key={day} accessibilityRole="radio" aria-checked={on} aria-disabled={full} accessibilityLabel={`${weekday(day)} ${dayMonth(day)}${full ? ', full' : ''}`} disabled={full} onPress={() => onChange(day)} style={[styles.day, on ? styles.dayOn : null, full ? styles.dayFull : null]}>
-              <Text variant="small" color={on ? '#FFFFFF' : colors.soft} style={styles.dayName}>{weekday(day).slice(0, 3)}</Text>
-              <Text color={on ? '#FFFFFF' : colors.ink} style={styles.dayNumber}>{new Date(day).getDate()}</Text>
+            <Press key={day} accessibilityRole="radio" aria-checked={on} aria-disabled={full} accessibilityLabel={`${weekday(day)} ${dayMonth(day)}${full ? ', full' : ''}`} disabled={full} onPress={() => onChange(day)} shrink={0.92} style={[styles.day, on ? styles.dayOn : null, full ? styles.dayFull : null]}>
+              {on ? <Animated.View entering={ZoomIn.duration(200)} pointerEvents="none" style={styles.dayFill}><LinearGradient colors={gradients.leaf} style={styles.dayFill} /></Animated.View> : null}
+              <Text variant="small" color={on ? colors.onLeaf : colors.soft} style={styles.dayName}>{weekday(day).slice(0, 3)}</Text>
+              <Text color={on ? colors.onLeaf : colors.ink} style={styles.dayNumber}>{new Date(day).getDate()}</Text>
             </Press>
           );
         })}
-      </View>
+      </View></Cell>
     </Card>
   );
 }
@@ -71,21 +74,22 @@ export default withVisit(function Book({ visit, person }) {
       <Card title="What could stop this person coming?">
         <Row icon="bus" title="Transport" right={toggle('transport', 'Transport')} />
         <Row icon="money" title="Cost or missed work" right={toggle('cost', 'Cost or missed work')} />
-        <Row icon="family" title="Needs family permission or company" right={toggle('family', 'Needs family permission or company')} last />
+        <Row icon="family" title="Needs family permission or company" right={toggle('family', 'Needs family permission or company')} />
       </Card>
       {noMessage ? (
         <Note tone="amber">{person.phoneType === 'none' ? 'There is no phone, so no reminder can be sent. Write the dates on the card.' : 'This person did not agree to messages. Write the dates on the card.'}</Note>
       ) : (
-        <Card title="Reminder message"><Row icon="message" title={reminderText(days[0], dayMonth)} sub="It never says what the visit is for" last /></Card>
+        <Card title="Reminder message"><Row icon="message" title={reminderText(days[0], dayMonth)} sub="It never says what the visit is for" /></Card>
       )}
     </Screen>
   );
 });
 
 const styles = StyleSheet.create({
-  days: { flexDirection: 'row', gap: 6, padding: 6 },
-  day: { flex: 1, alignItems: 'center', borderRadius: 19, paddingVertical: 12, backgroundColor: '#EEF3F0' },
-  dayOn: { backgroundColor: colors.sageDark },
+  days: { flexDirection: 'row', gap: 6 },
+  day: { flex: 1, alignItems: 'center', borderRadius: 19, paddingVertical: 12, backgroundColor: colors.tile },
+  dayOn: { ...glow.leaf },
+  dayFill: { ...StyleSheet.absoluteFill, borderRadius: 19 },
   dayFull: { opacity: 0.4 },
   dayName: { fontSize: 13 },
   dayNumber: { fontFamily: fonts.headBold, fontSize: 21, lineHeight: 27 },

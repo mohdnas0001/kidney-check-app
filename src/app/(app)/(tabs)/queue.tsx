@@ -1,42 +1,40 @@
-import { StyleSheet, View } from 'react-native';
-import { HeaderActions } from '../../../components/HeaderActions';
-import { Hero } from '../../../components/Hero';
-import { Icon, Line } from '../../../components/Icon';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Bubble } from '../../../components/Bubble';
+import { Line } from '../../../components/Icon';
 import { ageText } from '../../../components/person';
-import { Avatar, Button, Card, Chip, go, Header, Row, Screen, Text } from '../../../components/ui';
+import { Avatar, Button, Card, Chip, go, RoundButton, Row, Screen, Shortcut, Text } from '../../../components/ui';
 import { isOpen, MAX_OPEN, needYou, queue, type QueueEntry } from '../../../domain/flow';
+import { unreadCount } from '../../../domain/notificationPlan';
 import { bookingLabel } from '../../../domain/rules';
 import { clock, countdown, isSameDay, longDate, plural } from '../../../domain/time';
 import type { Person } from '../../../domain/types';
 import { useNow } from '../../../hooks/useNow';
+import { useShort } from '../../../hooks/useShort';
 import { openVisitStep } from '../../../hooks/visitFlow';
 import { isOffline, useApp } from '../../../store';
-import { colors, fonts, tabular } from '../../../theme';
+import { colors, fonts, radius, shadow, tabular, tones } from '../../../theme';
 
 /** The one person to go to now, with the one thing to do. */
 function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry; person: Person; now: number }) {
   const waiting = step.until !== undefined;
+  const red = step.tone === 'red';
   // A finished urine test can only be read for a few minutes, so the time left is shown.
   const closes = step.key === 'urine' && visit.urineExpiresAt ? `${countdown(visit.urineExpiresAt - now)} left` : null;
   const label = waiting ? `Back in ${countdown((step.until ?? now) - now)}` : step.label;
+  const open = () => openVisitStep(visit.id);
   return (
-    <Hero tone={step.tone === 'red' ? 'red' : 'sage'} label={`${person.name}, ${step.detail}, ${label}`} onPress={() => openVisitStep(visit.id)}>
-      <View style={styles.heroHead}>
-        <Text variant="small" color="#FFFFFF" style={styles.heroTag}>{waiting ? 'First to be ready' : 'Next person'}</Text>
-        {closes ? <View style={styles.heroTime}><Line name="clock" size={15} color="#FFFFFF" width={2.2} /><Text maxFontSizeMultiplier={1.2} color="#FFFFFF" style={styles.heroTimeText}>{closes}</Text></View> : null}
-      </View>
-      <View style={styles.heroWho}>
-        <Avatar name={person.name} size={60} />
+    <View style={[styles.next, red ? styles.nextRed : null]}>
+      <Pressable accessible={false} focusable={false} onPress={open} style={styles.who}>
+        <Avatar name={person.name} size={58} />
         <View style={styles.flex}>
-          <Text variant="title" color="#FFFFFF" numberOfLines={2}>{person.name}</Text>
-          <Text color={step.tone === 'red' ? '#FFE3E0' : colors.onDeep}>{step.detail}</Text>
+          <Text variant="small" color={red ? tones.red.fg : colors.leafInk} style={styles.tag}>{waiting ? 'First to be ready' : 'Next person'}</Text>
+          <Text variant="screen" numberOfLines={2}>{person.name}</Text>
+          <Text variant="small">{step.detail}</Text>
         </View>
-      </View>
-      <View style={styles.heroButton}>
-        <Text maxFontSizeMultiplier={1.3} style={styles.heroButtonText}>{label}</Text>
-        <Line name="arrow" size={22} color={colors.ink} width={2.2} />
-      </View>
-    </Hero>
+        {closes ? <View style={styles.time}><Line name="clock" size={15} color={tones.amber.fg} width={2.2} /><Text maxFontSizeMultiplier={1.2} color={tones.amber.fg} style={styles.timeText}>{closes}</Text></View> : null}
+      </Pressable>
+      <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'red' : waiting ? 'light' : 'main'} onPress={open} />
+    </View>
   );
 }
 
@@ -52,6 +50,8 @@ export default function Queue() {
   const now = useNow();
   const { people, visits, appointments, outbox, info, day } = useApp();
   const offline = useApp(isOffline);
+  const unread = useApp((s) => unreadCount(s.notifications));
+  const short = useShort();
   const person = (id: string) => people.find((p) => p.id === id);
 
   const open = queue(visits, now).filter((e) => person(e.visit.personId));
@@ -64,31 +64,43 @@ export default function Queue() {
 
   return (
     <Screen tabs>
-      <Header title={title} eyebrow={longDate(now)} right={<HeaderActions />} />
-      <View style={styles.chips}>
-        <View style={styles.at}><Line name="home" size={16} color={colors.sageInk} /><Text style={styles.atText}>{info?.places.find((p) => p.id === day?.placeId)?.name ?? 'No place chosen'}</Text></View>
-        {offline ? <Chip tone="amber">No internet</Chip> : null}
-        {outbox.length > 0 ? <Chip tone="amber" label="See records not sent" onPress={() => go('/today')}>{`${outbox.length} not sent yet`}</Chip> : null}
+      <View style={styles.bar}>
+        <RoundButton icon="bell" label="Alerts" badge={unread} onPress={() => go('/notifications')} />
+        <View style={styles.at}><Line name="home" size={16} color={colors.leafDark} width={2.2} /><Text numberOfLines={1} style={styles.atText}>{info?.places.find((p) => p.id === day?.placeId)?.name ?? 'No place chosen'}</Text></View>
+        <RoundButton icon="gear" label="Settings" onPress={() => go('/settings')} />
+      </View>
+      <View style={styles.hello}>
+        <Bubble size={short ? 48 : 70} halo={1.8} />
+        <Text accessibilityRole="header" variant="display" center>{title}</Text>
+        <Text variant="small" center>{longDate(now)}</Text>
+        {offline || outbox.length > 0 ? (
+          <View style={styles.chips}>
+            {offline ? <Chip tone="amber">No internet</Chip> : null}
+            {outbox.length > 0 ? <Chip tone="amber" label="See records not sent" onPress={() => go('/today')}>{`${outbox.length} not sent yet`}</Chip> : null}
+          </View>
+        ) : null}
       </View>
 
-      {first && next ? <NextPerson entry={first} person={next} now={now} /> : (
-        <Hero style={styles.empty}>
-          <View style={styles.emptyIcon}><Icon name="card" size={52} /></View>
-          <Text variant="screen" color="#FFFFFF" center>Nobody is here yet</Text>
-          <Text color={colors.onDeep} center>Scan a card, or add a new person.</Text>
-          <Button title="Scan or add a person" icon="scan" kind="light" style={styles.wide} onPress={() => go('/scan')} />
-        </Hero>
+      {first && next ? <NextPerson key={first.visit.id} entry={first} person={next} now={now} /> : (
+        <View style={styles.empty}>
+          <Button title="Scan or add a person" icon="scan" onPress={() => go('/scan')} />
+          <View style={styles.tiles}>
+            <Shortcut icon="person" label="New person" onPress={() => go('/matches')} />
+            <Shortcut icon="phone" label="Follow-up" onPress={() => go('/follow-up')} />
+            <Shortcut icon="help" label="How to use" onPress={() => go('/settings/help')} />
+          </View>
+        </View>
       )}
 
       {others.length > 0 ? (
         <Card title="Also here" right={<Places used={visits.filter(isOpen).length} />}>
-          {others.map(({ visit, step }, i) => {
+          {others.map(({ visit, step }) => {
             const p = person(visit.personId);
             if (!p) return null;
             const label = step.until === undefined ? step.label : countdown(step.until - now);
             return (
               <Row
-                key={visit.id} left={<Avatar name={p.name} />} title={p.name} sub={step.detail} last={i === others.length - 1}
+                key={visit.id} left={<Avatar name={p.name} />} title={p.name} sub={step.detail}
                 label={`${p.name}, ${step.detail}, ${label}`} right={<Chip tone={step.tone}>{label}</Chip>} onPress={() => openVisitStep(visit.id)}
               />
             );
@@ -98,10 +110,10 @@ export default function Queue() {
 
       {expected.length > 0 ? (
         <Card title="Expected back today">
-          {expected.map((a, i) => {
+          {expected.map((a) => {
             const p = person(a.personId);
             return p ? (
-              <Row key={a.id} icon={a.kind === 'bp' ? 'cuff' : a.kind === 'urine' ? 'cup' : 'hospital'} title={p.name} sub={bookingLabel[a.kind]} right={clock(a.at)} last={i === expected.length - 1} onPress={() => go(`/person/${p.id}`)} label={`${p.name}, ${ageText(p)}, ${bookingLabel[a.kind]}, ${clock(a.at)}`} />
+              <Row key={a.id} icon={a.kind === 'bp' ? 'cuff' : a.kind === 'urine' ? 'cup' : 'hospital'} title={p.name} sub={bookingLabel[a.kind]} right={clock(a.at)} onPress={() => go(`/person/${p.id}`)} label={`${p.name}, ${ageText(p)}, ${bookingLabel[a.kind]}, ${clock(a.at)}`} />
             ) : null;
           })}
         </Card>
@@ -112,21 +124,21 @@ export default function Queue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  at: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 99, backgroundColor: colors.sageSoft, paddingLeft: 11, paddingRight: 15, paddingVertical: 8 },
-  atText: { fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 18, color: colors.sageInk },
-  heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 28 },
-  heroTag: { fontFamily: fonts.semi, fontSize: 14 },
-  heroTime: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 99, paddingLeft: 9, paddingRight: 12, paddingVertical: 5, backgroundColor: 'rgba(0,0,0,0.24)' },
-  heroTimeText: { fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 18, ...tabular },
-  heroWho: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  heroButton: { minHeight: 56, borderRadius: 28, backgroundColor: '#FFFFFF', paddingLeft: 24, paddingRight: 20, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  heroButtonText: { flex: 1, minWidth: 0, fontFamily: fonts.head, fontSize: 17.5, lineHeight: 23, ...tabular },
-  empty: { alignItems: 'center', paddingTop: 28, gap: 10 },
-  emptyIcon: { width: 88, height: 88, borderRadius: 30, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  wide: { alignSelf: 'stretch', marginTop: 10 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  at: { flexShrink: 1, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: '#FFFFFF', paddingLeft: 13, paddingRight: 17, ...shadow },
+  atText: { flexShrink: 1, fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, color: colors.leafInk },
+  hello: { alignItems: 'center', gap: 4, marginTop: -6, paddingBottom: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 8 },
+  next: { borderRadius: radius.card + 4, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', padding: 13, gap: 16, ...shadow },
+  nextRed: { backgroundColor: '#FFF1EF', borderColor: '#F8CFCA' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 13 },
+  tag: { fontFamily: fonts.semi },
+  time: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingLeft: 8, paddingRight: 11, paddingVertical: 6, backgroundColor: tones.amber.bg },
+  timeText: { fontFamily: fonts.semi, fontSize: 13, lineHeight: 17, ...tabular },
+  empty: { gap: 16, paddingTop: 6 },
+  tiles: { flexDirection: 'row', gap: 10 },
   places: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   placeBars: { flexDirection: 'row', gap: 3 },
-  place: { width: 7, height: 16, borderRadius: 3.5, backgroundColor: '#D5DEDA' },
-  placeOn: { backgroundColor: colors.sageDark },
+  place: { width: 7, height: 16, borderRadius: 3.5, backgroundColor: '#D7E2DC' },
+  placeOn: { backgroundColor: '#7AC665' },
 });

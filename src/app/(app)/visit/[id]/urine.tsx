@@ -33,13 +33,13 @@ export default withVisit(function Urine({ visit, person }) {
       replaceWith(`/visit/${visit.id}/collect`);
     };
     return (
-      <Screen footer={<Button title="Start a new test" icon="play" onPress={again} />}>
+      <Screen still={2} footer={<Button title="Start a new test" icon="play" onPress={again} />}>
         <Header title="Test the urine again" back="/queue" />
         <VisitTop person={person} stage="Tests" share={0.7} />
         <Note tone="red">The test was not read in time, so its number is not valid. Throw it away and start a new test.</Note>
         <Card title="Do this now">
           <Row icon="kit" title="Open a new urine test" />
-          <Row icon="cup" title={`Use the cup marked ${person.cardCode}`} last />
+          <Row icon="cup" title={`Use the cup marked ${person.cardCode}`} />
         </Card>
       </Screen>
     );
@@ -53,7 +53,7 @@ export default withVisit(function Urine({ visit, person }) {
   const left = expiresAt - now;
 
   return (
-    <Screen footer={<Button title={early ? `Ready in ${countdown(readyAt - now)}` : 'Save and continue'} disabled={!ok || early} onPress={save} />}>
+    <Screen still={2} footer={<Button title={early ? `Ready in ${countdown(readyAt - now)}` : 'Save and continue'} disabled={!ok || early} onPress={save} />}>
       <Header title="Read the urine test" back="/queue" />
       <VisitTop person={person} stage="Tests" share={0.85} />
       <Card title="Test">
@@ -61,7 +61,7 @@ export default withVisit(function Urine({ visit, person }) {
           icon="kit" title={early ? 'Not ready yet' : 'Ready to read now'} sub="After the time ends, the test is not valid"
           right={early ? <Chip>{countdown(readyAt - now)}</Chip> : <Chip tone={left < 90_000 ? 'red' : 'amber'}>{`${countdown(left)} left`}</Chip>}
         />
-        <Row icon="card" title="Cup matches the card" sub={person.cardCode} last right={<Chip tone={visit.cupScannedAt ? 'green' : 'amber'}>{visit.cupScannedAt ? 'Matched' : 'Check it'}</Chip>} />
+        <Row icon="card" title="Cup matches the card" sub={person.cardCode} right={<Chip tone={visit.cupScannedAt ? 'green' : 'amber'}>{visit.cupScannedAt ? 'Matched' : 'Check it'}</Chip>} />
       </Card>
       <Card title="Albumin result" pad={12}>
         <View style={styles.form}>

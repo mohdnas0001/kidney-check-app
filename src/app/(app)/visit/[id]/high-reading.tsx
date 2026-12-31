@@ -20,6 +20,7 @@ export default withVisit(function HighReading({ visit, person }) {
 
   return (
     <Screen
+      still={2}
       footer={
         <>
           {done ? <Button title="Measure again" onPress={() => replaceWith(`/visit/${visit.id}/blood-pressure`)} /> : <Button title="Help the next person" onPress={toQueue} />}
@@ -42,7 +43,7 @@ export default withVisit(function HighReading({ visit, person }) {
       <PlayButton ids={['restNow']} />
       <Card title={`While ${firstName(person)} rests`}>
         <Row icon="person" title="Seated and calm" />
-        <Row icon="alert" title="Watch for trouble breathing or confusion" last />
+        <Row icon="alert" title="Watch for trouble breathing or confusion" />
       </Card>
     </Screen>
   );
@@ -50,7 +51,7 @@ export default withVisit(function HighReading({ visit, person }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  high: { backgroundColor: tones.red.bg, borderRadius: 28, padding: 8, borderWidth: 1, borderColor: '#FFFFFF' },
+  high: { backgroundColor: tones.red.bg, borderRadius: 28, padding: 8, borderWidth: 1, borderColor: '#FFFFFF', boxShadow: '0px 6px 18px rgba(165,42,36,0.08)' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 10 },
   big: { fontSize: 40, lineHeight: 46 },
   ring: { flexDirection: 'row' },

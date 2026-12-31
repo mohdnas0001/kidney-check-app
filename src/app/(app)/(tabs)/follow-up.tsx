@@ -23,13 +23,13 @@ export default function FollowUpScreen() {
   const list = followUpList(appointments, people, contacts, today);
   const count = (g: FollowUpGroup) => list.filter((f) => f.group === g).length;
 
-  const row = (f: FollowUp, last: boolean) => {
+  const row = (f: FollowUp) => {
     const p = people.find((x) => x.id === f.appointment.personId);
     if (!p) return null;
     const sub = f.group === 'missed' ? f.detail : f.group === 'today' ? `${clock(f.appointment.at)}, ${bookingLabel[f.appointment.kind].toLowerCase()}` : bookingLabel[f.appointment.kind];
     return (
       <Row
-        key={f.appointment.id} left={<Avatar name={p.name} />} title={p.name} sub={sub} last={last}
+        key={f.appointment.id} left={<Avatar name={p.name} />} title={p.name} sub={sub}
         below={f.group === 'missed' && !f.appointment.noContact ? <FollowTrack item={f} visited={contacts.some((c) => c.appointmentId === f.appointment.id && c.type === 'visit')} /> : null}
         right={<Chip tone={f.tone}>{f.group === 'upcoming' ? shortDate(f.appointment.at) : f.label}</Chip>}
         onPress={() => go(f.group === 'today' ? `/person/${p.id}` : `/follow-up/${f.appointment.id}`)}
@@ -52,7 +52,7 @@ export default function FollowUpScreen() {
       {shown.length === 0 ? <Card><Empty icon="calendar" title="Nobody here" body="People appear here when a visit is booked or missed." /></Card> : null}
       {shown.map((g) => {
         const items = list.filter((f) => f.group === g);
-        return <Card key={g} title={titles[g]}>{items.map((f, i) => row(f, i === items.length - 1))}</Card>;
+        return <Card key={g} title={titles[g]}>{items.map(row)}</Card>;
       })}
     </Screen>
   );

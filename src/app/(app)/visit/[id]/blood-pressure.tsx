@@ -35,7 +35,7 @@ export default withVisit(function BloodPressure({ visit, person }) {
 
   const button = outcome === 'veryHigh' ? (second ? 'Save and send to hospital' : 'Save and rest again') : 'Save reading';
   return (
-    <Screen footer={<Button title={resting ? `Rest first, ${countdown((visit.restEndsAt ?? now) - now)} left` : button} kind={outcome === 'veryHigh' ? 'red' : 'dark'} disabled={!possible || resting} onPress={save} />}>
+    <Screen still={2} footer={<Button title={resting ? `Rest first, ${countdown((visit.restEndsAt ?? now) - now)} left` : button} kind={outcome === 'veryHigh' ? 'red' : 'main'} disabled={!possible || resting} onPress={save} />}>
       <Header title={second ? 'Second reading' : 'Blood pressure'} back="/queue" />
       <VisitTop person={person} stage="Tests" share={0.6} sub={resting ? 'Still resting' : 'Rested for 5 minutes'} />
       <Card title="Reading" right={<Chip>mmHg</Chip>} pad={12}>

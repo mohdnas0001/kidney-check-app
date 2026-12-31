@@ -40,7 +40,7 @@ export function ConfirmDialog() {
           <Text variant="section">{question.title}</Text>
           <Text color={colors.soft}>{question.message}</Text>
         </View>
-        <Button title={question.yes} kind={question.destructive ? 'red' : 'dark'} onPress={answer} />
+        <Button title={question.yes} kind={question.destructive ? 'red' : 'main'} onPress={answer} />
         <Button title="Cancel" kind="light" compact onPress={closeQuestion} />
       </Animated.View>
     </Animated.View>

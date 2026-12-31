@@ -84,7 +84,7 @@ Everything the app needs from a server is the `Api` interface in `src/api/types.
 ```
 src/
   app/          screens (Expo Router)
-  components/   buttons, cards, icons, timers
+  components/   buttons, cards, icons, timers, and Bubble (the glass ball of the logo)
   domain/       medical rules, visit steps, follow-up, alerts (no phone code, all tested)
   api/          server interface, mock server, made-up people
   services/     alerts, voice, PIN, fingerprint, sign-in

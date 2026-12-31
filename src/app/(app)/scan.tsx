@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { Field } from '../../components/form';
 import { Scanner } from '../../components/Scanner';
 import { Button, Card, Chip, go, Header, Note, Row, Screen } from '../../components/ui';
@@ -31,16 +30,10 @@ export default function Scan() {
       <Header title="Find the person" back="/queue" />
       <Scanner onCode={found} hint="Hold the card inside the frame" />
       {problem ? <Note tone="amber">{problem}</Note> : null}
-      <Card pad={12}>
-        <View style={styles.search}>
-          <Field label="Name, card number or last 4 phone numbers" value={text} onChangeText={setText} placeholder="For example Hauwa Sani" autoCapitalize="words" returnKeyType="search" onSubmitEditing={() => text.trim().length >= 2 && search()} />
-        </View>
-      </Card>
+      <Field search label="Name, card number or last 4 phone numbers" value={text} onChangeText={setText} placeholder="For example Hauwa Sani" autoCapitalize="words" returnKeyType="search" onSubmitEditing={() => text.trim().length >= 2 && search()} />
       <Card title="No card to scan?">
-        <Row icon="card" title="Use a demo card" sub="Zainab Yusuf, HDJ-3390" last right={<Chip tone="dark" label="Use a demo card" onPress={() => found('HDJ-3390')}>Use</Chip>} />
+        <Row icon="card" title="Use a demo card" sub="Zainab Yusuf, HDJ-3390" right={<Chip tone="main" label="Use a demo card" onPress={() => found('HDJ-3390')}>Use</Chip>} />
       </Card>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ search: { gap: 12 } });

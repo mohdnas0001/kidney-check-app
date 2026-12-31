@@ -4,7 +4,7 @@ import { Segmented } from '../../../../components/form';
 import type { IconName } from '../../../../components/Icon';
 import { PlayButton } from '../../../../components/PlayButton';
 import { VisitTop } from '../../../../components/VisitTop';
-import { Button, Card, Divider, Header, Note, Screen, Text, Tile } from '../../../../components/ui';
+import { Button, Card, Cell, Header, Note, Screen, Text, Tile } from '../../../../components/ui';
 import { phrases, type PhraseId } from '../../../../i18n/phrases';
 import { toNextStep, toQueue, withVisit } from '../../../../hooks/visitFlow';
 import { useApp } from '../../../../store';
@@ -37,6 +37,7 @@ export default withVisit(function Consent({ visit, person }) {
 
   return (
     <Screen
+      still={2}
       footer={
         refused ? <Button title="Stop here, save nothing" kind="red" onPress={stop} />
         : <Button title={test === null || contact === null || share === null ? 'Answer all three to continue' : 'Continue'} disabled={test === null || contact === null || share === null} onPress={next} />
@@ -46,20 +47,17 @@ export default withVisit(function Consent({ visit, person }) {
       <VisitTop person={person} stage="Agree" share={Math.max(0.12, Object.values(answers).filter((a) => a !== null).length / 3)} />
       <PlayButton ids={['consentIntro', 'consentTest', 'consentContact', 'consentShare']} title={lang === 'ha' ? 'Play all in Hausa' : 'Play all in English'} />
       <Card title="Three separate answers">
-        {asks.map(({ key, icon, phrase }, i) => (
-          <View key={key}>
-            {i > 0 ? <Divider /> : null}
-            <View style={styles.ask}>
-              <View style={styles.head}>
-                <Tile icon={icon} />
-                <View style={styles.words}>
-                  <Text accessibilityLanguage={lang} variant="strong">{phrases[phrase][lang]}</Text>
-                  {lang === 'ha' && showEnglish ? <Text variant="small">{phrases[phrase].en}</Text> : null}
-                </View>
+        {asks.map(({ key, icon, phrase }) => (
+          <Cell key={key} pad={10} style={styles.ask}>
+            <View style={styles.head}>
+              <Tile icon={icon} />
+              <View style={styles.words}>
+                <Text accessibilityLanguage={lang} variant="strong">{phrases[phrase][lang]}</Text>
+                {lang === 'ha' && showEnglish ? <Text variant="small">{phrases[phrase].en}</Text> : null}
               </View>
-              <Segmented label={phrases[phrase].en} options={options} value={answers[key]} onChange={(v) => setAnswers({ ...answers, [key]: v })} />
             </View>
-          </View>
+            <Segmented label={phrases[phrase].en} options={options} value={answers[key]} onChange={(v) => setAnswers({ ...answers, [key]: v })} />
+          </Cell>
         ))}
       </Card>
       {refused ? <Note tone="red">Without the first agreement nothing is tested and nothing is kept.</Note> : null}
@@ -69,7 +67,7 @@ export default withVisit(function Consent({ visit, person }) {
 });
 
 const styles = StyleSheet.create({
-  ask: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 12, gap: 10 },
+  ask: { gap: 11 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   words: { flex: 1, minWidth: 0, gap: 2 },
 });

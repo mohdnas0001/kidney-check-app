@@ -22,7 +22,7 @@ export default function PersonCard() {
       </Panel>
       {booked.length > 0 ? (
         <Card title="Dates to write on the card">
-          {booked.map((a, i) => <Row key={a.id} icon="calendar" title={longDate(a.at)} sub={bookingLabel[a.kind]} last={i === booked.length - 1} />)}
+          {booked.map((a) => <Row key={a.id} icon="calendar" title={longDate(a.at)} sub={bookingLabel[a.kind]} />)}
         </Card>
       ) : null}
       <Note>Stick the matching label on the card and on the urine cup. The card shows a code and dates only.</Note>
