@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '../../../../components/Icon';
 import { firstName } from '../../../../components/person';
 import { PlayButton, Talk } from '../../../../components/PlayButton';
+import { Pulse } from '../../../../components/Pulse';
 import { Button, Panel, Screen, Text } from '../../../../components/ui';
 import { confirm } from '../../../../services/confirm';
 import { callNumber } from '../../../../services/phone';
@@ -42,7 +43,7 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
     >
       <StatusBar style="light" />
       <View style={styles.top}>
-        <Icon name="hospital" size={62} />
+        <View style={styles.mark}><Pulse size={84} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={52} /></View></Pulse></View>
         <Text accessibilityRole="header" color="#FFFFFF" variant="title" style={styles.title}>Send to hospital now</Text>
         <Text color="#FFFFFF" style={styles.sub}>{`Stop all other tests. Stay with ${firstName(person)} until the car leaves.`}</Text>
       </View>
@@ -61,9 +62,11 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { gap: 10, paddingTop: 10, paddingBottom: 6, paddingHorizontal: 6 },
-  title: { fontSize: 36, lineHeight: 42, letterSpacing: -0.8 },
-  sub: { fontSize: 17, lineHeight: 24 },
+  top: { gap: 8, paddingTop: 26, paddingBottom: 6, paddingHorizontal: 6, alignItems: 'center' },
+  mark: { paddingBottom: 20 },
+  sign: { width: 84, height: 84, borderRadius: 30, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 35, lineHeight: 41, letterSpacing: -1, textAlign: 'center' },
+  sub: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
   call: { minHeight: 66, borderRadius: 33 },
   reason: { gap: 4 },
 });

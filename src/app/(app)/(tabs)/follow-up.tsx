@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { FollowTrack } from '../../../components/FollowTrack';
 import { HeaderActions } from '../../../components/HeaderActions';
-import { Avatar, Card, Chip, Empty, go, Header, Row, Screen } from '../../../components/ui';
+import { Avatar, Card, Chip, Empty, go, Header, Row, Screen, Stat } from '../../../components/ui';
 import { followUpList, type FollowUp, type FollowUpGroup } from '../../../domain/followUp';
 import { bookingLabel } from '../../../domain/rules';
 import { clock, shortDate, startOfDay } from '../../../domain/time';
 import { useNow } from '../../../hooks/useNow';
 import { useApp } from '../../../store';
+import type { Tone } from '../../../theme';
 
 type Filter = 'all' | FollowUpGroup;
 const titles: Record<FollowUpGroup, string> = { missed: 'Missed', today: 'Today', upcoming: 'Coming up' };
 const groups: FollowUpGroup[] = ['missed', 'today', 'upcoming'];
+const groupTone: Record<FollowUpGroup, Tone> = { missed: 'red', today: 'green', upcoming: 'grey' };
 
 export default function FollowUpScreen() {
   const today = startOfDay(useNow());
@@ -27,6 +30,7 @@ export default function FollowUpScreen() {
     return (
       <Row
         key={f.appointment.id} left={<Avatar name={p.name} />} title={p.name} sub={sub} last={last}
+        below={f.group === 'missed' && !f.appointment.noContact ? <FollowTrack item={f} visited={contacts.some((c) => c.appointmentId === f.appointment.id && c.type === 'visit')} /> : null}
         right={<Chip tone={f.tone}>{f.group === 'upcoming' ? shortDate(f.appointment.at) : f.label}</Chip>}
         onPress={() => go(f.group === 'today' ? `/person/${p.id}` : `/follow-up/${f.appointment.id}`)}
       />
@@ -37,10 +41,14 @@ export default function FollowUpScreen() {
   return (
     <Screen tabs>
       <Header title="Follow-up" right={<HeaderActions />} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} style={styles.strip}>
-        <Chip tone={filter === 'all' ? 'dark' : 'grey'} label="Show all" onPress={() => setFilter('all')}>{`All ${list.length}`}</Chip>
-        {groups.map((g) => <Chip key={g} tone={filter === g ? 'dark' : 'grey'} label={`Show ${titles[g]}`} onPress={() => setFilter(g)}>{`${titles[g]} ${count(g)}`}</Chip>)}
-      </ScrollView>
+      <View style={styles.stats}>
+        {groups.map((g) => (
+          <Stat
+            key={g} value={count(g)} label={titles[g]} tone={groupTone[g]} on={filter === g}
+            hint={filter === g ? 'Show all' : `Show only ${titles[g].toLowerCase()}, ${count(g)}`} onPress={() => setFilter(filter === g ? 'all' : g)}
+          />
+        ))}
+      </View>
       {shown.length === 0 ? <Card><Empty icon="calendar" title="Nobody here" body="People appear here when a visit is booked or missed." /></Card> : null}
       {shown.map((g) => {
         const items = list.filter((f) => f.group === g);
@@ -50,4 +58,4 @@ export default function FollowUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({ strip: { flexGrow: 0, marginHorizontal: -16 }, filters: { gap: 8, paddingHorizontal: 16 } });
+const styles = StyleSheet.create({ stats: { flexDirection: 'row', gap: 10 } });

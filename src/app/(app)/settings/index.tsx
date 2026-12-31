@@ -36,7 +36,7 @@ export default function Settings() {
       footer={
         <View style={styles.footer}>
           <Button title="Lock" kind="light" compact style={styles.half} onPress={() => { router.dismissTo('/queue'); lock(); }} />
-          <Button title="Sign out" kind="light" compact color="#A92A24" style={styles.half} disabled={outbox.length > 0} onPress={leave} />
+          <Button title="Sign out" kind="light" compact color="#A12720" style={styles.half} disabled={outbox.length > 0} onPress={leave} />
         </View>
       }
     >

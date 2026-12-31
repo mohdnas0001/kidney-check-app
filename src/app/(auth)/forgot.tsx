@@ -58,7 +58,7 @@ export default function Forgot() {
         <View style={styles.form}>
           <CodeInput value={code} onChange={setCode} error={!!error} />
           <Field label="New password" value={password} onChangeText={setPassword} secret autoCapitalize="none" autoComplete="new-password" placeholder={`At least ${MIN_PASSWORD} characters`} />
-          <Text variant="small" color={password.length >= MIN_PASSWORD ? '#1E6540' : undefined}>{password.length >= MIN_PASSWORD ? 'Long enough' : `${password.length} of ${MIN_PASSWORD} characters`}</Text>
+          <Text variant="small" color={password.length >= MIN_PASSWORD ? '#17603A' : undefined}>{password.length >= MIN_PASSWORD ? 'Long enough' : `${password.length} of ${MIN_PASSWORD} characters`}</Text>
         </View>
       </Card>
       {error ? <Note tone="red">{error}</Note> : null}

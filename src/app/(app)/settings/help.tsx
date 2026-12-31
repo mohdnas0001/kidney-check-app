@@ -20,8 +20,9 @@ const parts: { title: string; steps: Step[] }[] = [
     ],
   },
   {
-    title: 'The colours in the queue',
+    title: 'Reading the queue',
     steps: [
+      { icon: 'person', title: 'Big card at the top', sub: 'The next person who needs you' },
       { icon: 'hospital', title: 'Red', sub: 'Do this first' },
       { icon: 'clock', title: 'Amber', sub: 'Ready for you now' },
       { icon: 'phone', title: 'Grey with a time', sub: 'A timer is running, help someone else' },

@@ -24,7 +24,7 @@ function Item({ item, now, last }: { item: AppNotification; now: number; last: b
     >
       <Tile icon={categoryIcon[item.category]} />
       <View style={styles.words}>
-        <Text variant={unread ? 'strong' : 'body'} color={urgent ? '#A92A24' : undefined}>{item.title}</Text>
+        <Text variant={unread ? 'strong' : 'body'} color={urgent ? '#A12720' : undefined}>{item.title}</Text>
         <Text variant="small">{item.body}</Text>
         <Text variant="small" style={styles.time}>{ago(item.at, now)}</Text>
       </View>
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   line: { borderBottomWidth: 1, borderBottomColor: colors.line },
   read: { opacity: 0.62 },
   words: { flex: 1, minWidth: 0, gap: 1 },
-  time: { fontSize: 12.5, color: '#6A716E' },
+  time: { fontSize: 12.5, color: colors.soft },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.sageDark },
   dotUrgent: { backgroundColor: colors.red },
 });

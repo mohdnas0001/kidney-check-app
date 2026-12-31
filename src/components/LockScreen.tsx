@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -10,6 +9,7 @@ import { checkPin } from '../services/secure';
 import { askToSignInAgain } from '../services/session';
 import { useApp } from '../store';
 import { colors } from '../theme';
+import { Backdrop } from './Backdrop';
 import { Brand } from './Brand';
 import { Keypad, PinDots } from './form';
 import { PIN_LENGTH } from './PinSetup';
@@ -63,7 +63,7 @@ export function LockScreen() {
   const left = MAX_TRIES - tries;
   return (
     <Animated.View entering={FadeIn.duration(120)} exiting={FadeOut.duration(180)} style={styles.cover} accessibilityViewIsModal>
-      <LinearGradient colors={[colors.bgTop, colors.bg, colors.bgBottom]} style={StyleSheet.absoluteFill} />
+      <Backdrop />
       <ScrollView contentContainerStyle={[styles.page, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
         <Brand title="Kidney check" sub={`Welcome back, ${name}. Enter your PIN.`} />
         <PinDots filled={pin.length} error={wrong} />

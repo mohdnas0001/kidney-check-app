@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Toggle } from '../../../../components/form';
-import { Who } from '../../../../components/person';
 import { Button, Card, Header, Hint, Note, Row, Screen } from '../../../../components/ui';
+import { VisitTop } from '../../../../components/VisitTop';
 import { toNextStep, withVisit } from '../../../../hooks/visitFlow';
 import { useApp } from '../../../../store';
 
@@ -25,7 +25,7 @@ export default withVisit(function Delay({ visit, person }) {
   return (
     <Screen footer={<Button title={!wait ? 'Collect urine' : onlyUrine ? 'Book another day' : 'Rest, then blood pressure'} onPress={next} />}>
       <Header title="Can we test urine today?" back="/queue" />
-      <Who person={person} />
+      <VisitTop person={person} stage="Tests" share={0.1} />
       <Hint>These can change the result for a short time. Switch on any that is true today.</Hint>
       <Card title="Today">
         <Row icon="fever" title="Fever" right={toggle('fever', 'Fever')} />

@@ -32,7 +32,7 @@ export default function Welcome() {
 
   return (
     <Screen footer={<Button title="Continue" onPress={finish} />}>
-      <Brand title="Let the app call you back" sub="You can help the next person while a timer runs. The app tells you when to return." />
+      <Brand big title="Let the app call you back" sub="You can help the next person while a timer runs. The app tells you when to return." />
       <Card title="Quick settings">
         <Row icon="bell" title="Alerts" sub="Timers, emergencies, calls to make" right={right} />
         {exact === 'notNeeded' ? null : (

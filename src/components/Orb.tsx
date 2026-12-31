@@ -12,9 +12,9 @@ export function Orb({ size, icon, iconSize }: { size: number; icon: LineName; ic
       <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={`${id}-ball`} cx="34%" cy="26%" r="80%">
-            <Stop offset="0" stopColor="#B9D6C6" />
-            <Stop offset="0.45" stopColor="#6B9A82" />
-            <Stop offset="1" stopColor="#345947" />
+            <Stop offset="0" stopColor="#C4EBD6" />
+            <Stop offset="0.45" stopColor="#4F9A78" />
+            <Stop offset="1" stopColor="#1F523C" />
           </RadialGradient>
           <RadialGradient id={`${id}-light`} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.7" />

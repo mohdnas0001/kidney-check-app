@@ -30,7 +30,7 @@ export default function SignIn() {
         </>
       }
     >
-      <Brand title="Kidney check" sub="Sign in with the phone number your supervisor added." />
+      <Brand big title="Kidney check" sub="Sign in with the phone number your supervisor added." />
       <Card pad={12}>
         <View style={styles.fields}>
           <Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" autoComplete="tel" textContentType="telephoneNumber" placeholder="0803 000 0000" returnKeyType="next" />

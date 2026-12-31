@@ -1,5 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { FollowTrack } from '../../../../components/FollowTrack';
 import { ageText } from '../../../../components/person';
 import { Button, Card, Chip, go, Header, Note, RoundButton, Row, Screen, Text } from '../../../../components/ui';
 import { FOLLOW_UP, followUpFor } from '../../../../domain/followUp';
@@ -67,6 +68,9 @@ export default function History() {
       <Card>
         <Row icon={appointment.kind === 'bp' ? 'cuff' : appointment.kind === 'urine' ? 'cup' : 'hospital'} title={bookingLabel[appointment.kind]} sub={`${appointment.at < startOfDay(now) ? 'Was due' : 'Due'} ${longDate(appointment.at)}, ${clock(appointment.at)}`} last />
       </Card>
+      {missed && !appointment.noContact ? (
+        <Card title="Calls, home visit, supervisor" pad={10}><FollowTrack big item={f} visited={mine.some((c) => c.type === 'visit')} /></Card>
+      ) : null}
       {appointment.noContact ? <Note tone="amber">This person did not agree to calls or visits. Do not contact them.</Note> : null}
       {appointment.handedToSupervisor ? <Note>Your supervisor has this follow-up now.</Note> : null}
       {mine.length > 0 || missed ? (

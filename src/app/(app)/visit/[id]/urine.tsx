@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BigNumber, Segmented } from '../../../../components/form';
-import { Who } from '../../../../components/person';
+import { Scale } from '../../../../components/Scale';
 import { Button, Card, Chip, Header, Note, Row, Screen } from '../../../../components/ui';
+import { VisitTop } from '../../../../components/VisitTop';
 import { classifyUrine, isPossibleAcr, round1, sampleFor, toMgPerMmol } from '../../../../domain/rules';
+import { SCALES } from '../../../../domain/scales';
 import { countdown } from '../../../../domain/time';
 import type { UrineUnit } from '../../../../domain/types';
 import { useNow } from '../../../../hooks/useNow';
@@ -33,7 +35,7 @@ export default withVisit(function Urine({ visit, person }) {
     return (
       <Screen footer={<Button title="Start a new test" icon="play" onPress={again} />}>
         <Header title="Test the urine again" back="/queue" />
-        <Who person={person} />
+        <VisitTop person={person} stage="Tests" share={0.7} />
         <Note tone="red">The test was not read in time, so its number is not valid. Throw it away and start a new test.</Note>
         <Card title="Do this now">
           <Row icon="kit" title="Open a new urine test" />
@@ -53,7 +55,7 @@ export default withVisit(function Urine({ visit, person }) {
   return (
     <Screen footer={<Button title={early ? `Ready in ${countdown(readyAt - now)}` : 'Save and continue'} disabled={!ok || early} onPress={save} />}>
       <Header title="Read the urine test" back="/queue" />
-      <Who person={person} />
+      <VisitTop person={person} stage="Tests" share={0.85} />
       <Card title="Test">
         <Row
           icon="kit" title={early ? 'Not ready yet' : 'Ready to read now'} sub="After the time ends, the test is not valid"
@@ -61,10 +63,11 @@ export default withVisit(function Urine({ visit, person }) {
         />
         <Row icon="card" title="Cup matches the card" sub={person.cardCode} last right={<Chip tone={visit.cupScannedAt ? 'green' : 'amber'}>{visit.cupScannedAt ? 'Matched' : 'Check it'}</Chip>} />
       </Card>
-      <Card title="Albumin result" pad={10}>
+      <Card title="Albumin result" pad={12}>
         <View style={styles.form}>
           <BigNumber label="Number shown on the test" value={value} onChange={setValue} decimal />
           <Segmented label="Unit" options={[{ value: 'mg/mmol', label: 'mg/mmol' }, { value: 'mg/g', label: 'mg/g' }]} value={unit} onChange={setUnit} />
+          <View style={styles.scale}><Scale zones={SCALES.urine} title="Meaning, in mg/mmol" value={ok ? acr : null} shown={ok ? round1(acr) : undefined} /></View>
         </View>
       </Card>
       {value !== '' && !ok ? <Note tone="red">Check this number. It is not a possible result.</Note> : null}
@@ -76,4 +79,4 @@ export default withVisit(function Urine({ visit, person }) {
   );
 });
 
-const styles = StyleSheet.create({ form: { gap: 14 } });
+const styles = StyleSheet.create({ form: { gap: 14 }, scale: { paddingTop: 4, paddingBottom: 4, paddingHorizontal: 4 } });

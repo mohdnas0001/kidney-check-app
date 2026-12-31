@@ -1,9 +1,11 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { PersonChips } from '../../../components/person';
-import { Avatar, Button, Card, Chip, go, Header, Note, Row, Screen, Text } from '../../../components/ui';
+import { BpScale, Scale } from '../../../components/Scale';
+import { Avatar, Button, Card, Chip, Divider, go, Header, Note, Row, Screen, Text } from '../../../components/ui';
 import { canOpenMore, isOpen, MAX_OPEN } from '../../../domain/flow';
 import { bookingLabel, classifyBp, classifyUrine, round1 } from '../../../domain/rules';
+import { SCALES } from '../../../domain/scales';
 import { dayMonth, isSameDay, startOfDay } from '../../../domain/time';
 import { RISK_QUESTIONS, type RiskQuestion } from '../../../domain/types';
 import type { IconName } from '../../../components/Icon';
@@ -74,8 +76,11 @@ export default function PersonSummary() {
       ) : null}
       {last ? (
         <Card title={`Last tests, ${isSameDay(last.startedAt, now) ? 'today' : dayMonth(last.startedAt)}`}>
-          {lastBp ? <Row icon="cuff" title="Blood pressure" sub={classifyBp(lastBp) === 'normal' ? 'No action needed' : 'Raised, so it must be measured again'} right={`${lastBp.systolic}/${lastBp.diastolic}`} last={!last.urine} /> : null}
+          {lastBp ? <Row icon="cuff" title="Blood pressure" sub={classifyBp(lastBp) === 'normal' ? 'No action needed' : 'Raised, so it must be measured again'} right={`${lastBp.systolic}/${lastBp.diastolic}`} last /> : null}
+          {lastBp ? <View style={styles.scale}><BpScale reading={lastBp} /></View> : null}
+          {lastBp && last.urine ? <Divider /> : null}
           {last.urine ? <Row icon="kit" title="Urine albumin" sub={classifyUrine(last.urine.acr, last.urine.sample) === 'normal' ? 'No action needed' : 'Above 3, so it must be checked again'} right={`${round1(last.urine.acr)} mg/mmol`} last /> : null}
+          {last.urine ? <View style={styles.scale}><Scale zones={SCALES.urine} title="Meaning, in mg/mmol" value={last.urine.acr} shown={round1(last.urine.acr)} /></View> : null}
         </Card>
       ) : null}
       {answered.length > 0 ? (
@@ -92,4 +97,5 @@ export default function PersonSummary() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 14 },
   name: { flex: 1, minWidth: 0, gap: 2 },
+  scale: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 14 },
 });

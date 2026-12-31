@@ -1,13 +1,14 @@
 import { StyleSheet, View } from 'react-native';
-import { Icon } from '../../../../components/Icon';
-import { firstName, Who } from '../../../../components/person';
+import { firstName } from '../../../../components/person';
 import { PlayButton } from '../../../../components/PlayButton';
 import { RingTimer } from '../../../../components/RingTimer';
-import { Button, Card, Header, Row, Screen, Text } from '../../../../components/ui';
+import { Button, Card, Header, Row, Screen, Text, Tile } from '../../../../components/ui';
+import { VisitTop } from '../../../../components/VisitTop';
 import { timerLengths } from '../../../../domain/flow';
 import { useNow } from '../../../../hooks/useNow';
 import { replaceWith, toQueue, withVisit } from '../../../../hooks/visitFlow';
 import { useApp } from '../../../../store';
+import { tones } from '../../../../theme';
 
 export default withVisit(function HighReading({ visit, person }) {
   const now = useNow();
@@ -27,15 +28,17 @@ export default withVisit(function HighReading({ visit, person }) {
       }
     >
       <Header title="Rest and repeat" back="/queue" />
-      <Who person={person} />
+      <VisitTop person={person} stage="Tests" share={0.6} />
       <View style={styles.high}>
-        <Icon name="cuff" size={52} />
-        <View style={styles.flex}>
-          <Text variant="number" color="#A92A24" style={styles.big}>{first ? `${first.systolic}/${first.diastolic}` : ''}</Text>
-          <Text variant="small" color="#7E211C">First reading, very high</Text>
+        <View style={styles.top}>
+          <Tile icon="cuff" size={56} />
+          <View style={styles.flex}>
+            <Text variant="number" color={tones.red.fg} style={styles.big}>{first ? `${first.systolic}/${first.diastolic}` : ''}</Text>
+            <Text variant="small" color="#7E211C">First reading, very high</Text>
+          </View>
         </View>
       </View>
-      <View style={styles.ring}><RingTimer label="Rest again" icon="clock" endsAt={endsAt} length={lengths.rest} doneText="Rested" /></View>
+      <View style={styles.ring}><RingTimer label="Rest again" icon="clock" endsAt={endsAt} length={lengths.rest} big doneText="Rested" /></View>
       <PlayButton ids={['restNow']} />
       <Card title={`While ${firstName(person)} rests`}>
         <Row icon="person" title="Seated and calm" />
@@ -47,7 +50,8 @@ export default withVisit(function HighReading({ visit, person }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  high: { backgroundColor: '#FBDFDC', borderRadius: 28, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 16, borderWidth: 1, borderColor: '#FFFFFF' },
+  high: { backgroundColor: tones.red.bg, borderRadius: 28, padding: 8, borderWidth: 1, borderColor: '#FFFFFF' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 10 },
   big: { fontSize: 40, lineHeight: 46 },
-  ring: { flexDirection: 'row', paddingHorizontal: 74 },
+  ring: { flexDirection: 'row' },
 });

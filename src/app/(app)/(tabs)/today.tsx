@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { HeaderActions } from '../../../components/HeaderActions';
-import { Button, Card, Chip, go, Header, Hint, Note, Panel, Row, Screen, Text } from '../../../components/ui';
+import { Button, Card, Chip, go, Header, Note, Row, Screen, Stat, Text } from '../../../components/ui';
 import { isOpen } from '../../../domain/flow';
 import { LOW_STOCK } from '../../../domain/notificationPlan';
 import { clock, fullDate, isSameDay, plural, startOfDay } from '../../../domain/time';
@@ -8,15 +8,6 @@ import { useNow } from '../../../hooks/useNow';
 import { useTask } from '../../../hooks/useTask';
 import { isOffline, useApp } from '../../../store';
 import { colors } from '../../../theme';
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <Panel style={styles.stat}>
-      <Text variant="number">{value}</Text>
-      <Text variant="small">{label}</Text>
-    </Panel>
-  );
-}
 
 const kinds = { person: 'People', visit: 'Visits', appointment: 'Bookings', contact: 'Calls and home visits', emergency: 'Emergencies' };
 
@@ -35,16 +26,16 @@ export default function Today() {
   const arrivals = emergencies.filter((e) => e.closedAt && !e.refused && e.arrival !== 'arrived');
   const calls = contacts.filter((c) => on(c.at)).length;
   const low = supplies.urineTests <= LOW_STOCK || supplies.cups <= LOW_STOCK;
+  const toDo = arrivals.length + (open > 0 ? 1 : 0) + (low ? 1 : 0);
   const byKind = Object.entries(kinds).map(([k, label]) => ({ label, n: outbox.filter((o) => o.kind === k).length })).filter((x) => x.n > 0);
 
   return (
     <Screen tabs>
-      <Header title="Today" right={<HeaderActions />} />
-      <Hint>{fullDate(today)}</Hint>
+      <Header title="Today" eyebrow={fullDate(today)} right={<HeaderActions />} />
       <View style={styles.stats}>
-        <Stat value={tested} label="people tested" />
-        <Stat value={booked} label="visits booked" />
-        <Stat value={hospital} label="sent to hospital" />
+        <Stat icon="kit" value={tested} label="people tested" />
+        <Stat icon="calendar" value={booked} label="visits booked" />
+        <Stat icon="hospital" value={hospital} label="sent to hospital" />
       </View>
       <Card title="Records" right={offline ? <Chip tone="amber">No internet</Chip> : null}>
         <Row
@@ -61,7 +52,7 @@ export default function Today() {
       </Card>
       {outbox.length > 0 ? <Button title="Send records now" icon="sync" busy={syncing} onPress={() => void run(async () => { await sync(); })} /> : null}
       {error ? <Note tone="red">{error}</Note> : null}
-      <Card title="Before you finish">
+      <Card title="Before you finish" right={<Chip tone={toDo === 0 ? 'green' : 'amber'}>{toDo === 0 ? 'Done' : `${toDo} to do`}</Chip>}>
         {arrivals.map((e) => {
           const p = people.find((x) => x.id === e.personId);
           return p ? <Row key={e.id} icon="hospital" title={`Did ${p.name} arrive?`} sub="Call the hospital today" right={<Chip tone="red">Check</Chip>} onPress={() => go(`/emergency/${e.id}/arrival`)} /> : null;
@@ -76,7 +67,6 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 16, gap: 6 },
   kind: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 64, paddingRight: 14, paddingVertical: 5 },
   lastKind: { paddingBottom: 10 },
 });

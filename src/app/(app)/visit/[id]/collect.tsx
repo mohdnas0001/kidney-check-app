@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { firstName, Who } from '../../../../components/person';
+import { Seated } from '../../../../components/Seated';
+import { VisitTop } from '../../../../components/VisitTop';
 import { PlayButton } from '../../../../components/PlayButton';
 import { RingTimer } from '../../../../components/RingTimer';
 import { Scanner } from '../../../../components/Scanner';
@@ -49,7 +51,7 @@ export default withVisit(function Collect({ visit, person }) {
     return (
       <Screen footer={<Button title={urine && rest ? 'Start the test and the rest' : urine ? 'Start the urine test' : 'Start the rest'} icon="play" disabled={!ready} onPress={() => startTimers(visit.id)} />}>
         <Header title={urine ? 'Urine and rest' : 'Rest first'} back="/queue" />
-        <Who person={person} />
+        <VisitTop person={person} stage="Tests" share={0.25} />
         {urine ? (
           <>
             <Card title="Do these in order">
@@ -68,9 +70,7 @@ export default withVisit(function Collect({ visit, person }) {
           </>
         ) : (
           <>
-            <Card title="Before the rest">
-              <Row icon="person" title={`Seat ${name} with the back supported`} sub="Feet flat on the floor, no talking" last />
-            </Card>
+            <Card title="Before the rest"><Seated sex={person.sex} /></Card>
             <PlayButton ids={['restNow']} />
           </>
         )}
@@ -79,6 +79,7 @@ export default withVisit(function Collect({ visit, person }) {
   }
 
   const waiting = step.key === 'waiting';
+  const both = rest && !!visit.restEndsAt && urine && !!visit.urineReadyAt;
   return (
     <Screen
       footer={
@@ -89,13 +90,14 @@ export default withVisit(function Collect({ visit, person }) {
       }
     >
       <Header title={urine && rest ? 'Urine and rest' : urine ? 'Urine test' : 'Rest'} back="/queue" />
-      <Who person={person} />
+      <VisitTop person={person} stage="Tests" />
       <View style={styles.rings}>
-        {rest && visit.restEndsAt ? <RingTimer label="Rest" icon="clock" endsAt={visit.restEndsAt} length={lengths.rest} doneText="Rested" /> : null}
-        {urine && visit.urineReadyAt ? <RingTimer label="Urine test" icon="kit" endsAt={visit.urineReadyAt} length={lengths.urineTest} doneText="Ready" /> : null}
+        {rest && visit.restEndsAt ? <RingTimer label="Rest" icon="clock" big={!both} endsAt={visit.restEndsAt} length={lengths.rest} doneText="Rested" /> : null}
+        {urine && visit.urineReadyAt ? <RingTimer label="Urine test" icon="kit" big={!both} endsAt={visit.urineReadyAt} length={lengths.urineTest} doneText="Ready" /> : null}
       </View>
-      {rest ? <PlayButton ids={['restNow']} /> : null}
       <Note tone={waiting ? 'grey' : 'amber'}>{waiting ? `You can help someone else. The app will call you back to ${name}.` : `${name} is ready for you.`}</Note>
+      {rest ? <PlayButton ids={['restNow']} /> : null}
+      {rest && waiting ? <Card title={`How ${name} should sit`}><Seated sex={person.sex} /></Card> : null}
     </Screen>
   );
 });

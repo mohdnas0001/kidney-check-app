@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BigNumber } from '../../../../components/form';
-import { Who } from '../../../../components/person';
 import { PlayButton } from '../../../../components/PlayButton';
-import { Button, Card, Chip, Header, Note, Row, Screen } from '../../../../components/ui';
+import { BpScale } from '../../../../components/Scale';
+import { SeatedChecks } from '../../../../components/Seated';
+import { Button, Card, Chip, Header, Note, Screen } from '../../../../components/ui';
+import { VisitTop } from '../../../../components/VisitTop';
 import { classifyBp, isPossibleBp } from '../../../../domain/rules';
 import { countdown } from '../../../../domain/time';
 import { useNow } from '../../../../hooks/useNow';
@@ -35,24 +37,22 @@ export default withVisit(function BloodPressure({ visit, person }) {
   return (
     <Screen footer={<Button title={resting ? `Rest first, ${countdown((visit.restEndsAt ?? now) - now)} left` : button} kind={outcome === 'veryHigh' ? 'red' : 'dark'} disabled={!possible || resting} onPress={save} />}>
       <Header title={second ? 'Second reading' : 'Blood pressure'} back="/queue" />
-      <Who person={person} sub={resting ? 'Still resting' : 'Rested for 5 minutes'} />
-      <Card title="Check first">
-        <Row icon="person" title="Seated, back supported, arm at heart level" />
-        <Row icon="clock" title="Not talking while you measure" last />
-      </Card>
-      <PlayButton ids={['stillForBp']} />
-      <Card title="Reading" right={<Chip>mmHg</Chip>} pad={10}>
+      <VisitTop person={person} stage="Tests" share={0.6} sub={resting ? 'Still resting' : 'Rested for 5 minutes'} />
+      <Card title="Reading" right={<Chip>mmHg</Chip>} pad={12}>
         <View style={styles.numbers}>
           <BigNumber label="Top number" value={top} onChange={setTop} />
           <BigNumber label="Bottom number" value={low} onChange={setLow} />
         </View>
+        <View style={styles.scale}><BpScale reading={possible ? reading : null} /></View>
       </Card>
       {full && !possible ? <Note tone="red">Check these numbers. The top number must be higher than the bottom one, and both must be possible readings.</Note> : null}
       {outcome === 'veryHigh' ? <Note tone="red">{second ? 'Still very high after the rest. This person needs the hospital now.' : 'Very high. Rest for five more minutes and measure again.'}</Note> : null}
       {outcome === 'raised' ? <Note tone="amber">Raised. Book the clinic and a recheck on another day.</Note> : null}
       {outcome === 'normal' ? <Note tone="green">No blood pressure action needed today.</Note> : null}
+      <Card title="While you measure" pad={12}><SeatedChecks /></Card>
+      <PlayButton ids={['stillForBp']} />
     </Screen>
   );
 });
 
-const styles = StyleSheet.create({ numbers: { flexDirection: 'row', gap: 12 } });
+const styles = StyleSheet.create({ numbers: { flexDirection: 'row', gap: 12 }, scale: { paddingTop: 20, paddingBottom: 4, paddingHorizontal: 4 } });

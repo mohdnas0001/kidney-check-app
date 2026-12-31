@@ -4,6 +4,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Toggle } from '../../../../components/form';
 import { Orb } from '../../../../components/Orb';
 import { firstName } from '../../../../components/person';
+import { Pulse } from '../../../../components/Pulse';
 import { Button, Card, go, Row, Screen, Text } from '../../../../components/ui';
 import { bookingLabel } from '../../../../domain/rules';
 import { longDate } from '../../../../domain/time';
@@ -23,7 +24,7 @@ export default withVisit(function Finished({ visit, person }) {
     <Screen footer={<Button title="Next person" onPress={toQueue} />}>
       <View style={styles.top}>
         <Animated.View entering={ZoomIn.springify().damping(12)}>
-          <Orb size={104} icon="check" iconSize={50} />
+          <Pulse size={104} color={colors.sage}><Orb size={104} icon="check" iconSize={50} /></Pulse>
         </Animated.View>
         <Text variant="title" center>{booked.length > 0 ? `${firstName(person)} is booked` : `${firstName(person)} is finished`}</Text>
         <Text color={colors.soft} center>{offline ? 'Saved on this phone. It will be sent when there is internet.' : 'Saved on this phone. It goes to the clinic by itself.'}</Text>
@@ -47,5 +48,5 @@ export default withVisit(function Finished({ visit, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'center', gap: 12, paddingTop: 26, paddingBottom: 8, paddingHorizontal: 10 },
+  top: { alignItems: 'center', gap: 12, paddingTop: 34, paddingBottom: 8, paddingHorizontal: 10 },
 });

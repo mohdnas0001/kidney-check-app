@@ -32,7 +32,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
   const live = permission?.granted && Platform.OS !== 'web';
   return (
     <View style={styles.box}>
-      <LinearGradient colors={['#46544D', '#2A332F']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#2F6B52', '#143527']} style={StyleSheet.absoluteFill} />
       {live ? <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => read(data)} /> : null}
       <View style={styles.frame}>
         <Svg width={FRAME} height={FRAME} viewBox="0 0 230 230" style={StyleSheet.absoluteFill}>

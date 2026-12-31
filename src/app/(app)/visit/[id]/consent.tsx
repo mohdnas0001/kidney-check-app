@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Segmented } from '../../../../components/form';
 import type { IconName } from '../../../../components/Icon';
-import { Who } from '../../../../components/person';
 import { PlayButton } from '../../../../components/PlayButton';
+import { VisitTop } from '../../../../components/VisitTop';
 import { Button, Card, Divider, Header, Note, Screen, Text, Tile } from '../../../../components/ui';
 import { phrases, type PhraseId } from '../../../../i18n/phrases';
 import { toNextStep, toQueue, withVisit } from '../../../../hooks/visitFlow';
@@ -43,7 +43,7 @@ export default withVisit(function Consent({ visit, person }) {
       }
     >
       <Header title="Ask for agreement" back="/queue" />
-      <Who person={person} />
+      <VisitTop person={person} stage="Agree" share={Math.max(0.12, Object.values(answers).filter((a) => a !== null).length / 3)} />
       <PlayButton ids={['consentIntro', 'consentTest', 'consentContact', 'consentShare']} title={lang === 'ha' ? 'Play all in Hausa' : 'Play all in English'} />
       <Card title="Three separate answers">
         {asks.map(({ key, icon, phrase }, i) => (

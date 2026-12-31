@@ -4,7 +4,7 @@ import { api, type FreePlaces } from '../../../../api';
 import { Toggle } from '../../../../components/form';
 import { Button, Card, Chip, Header, Note, Press, Row, Screen, Text } from '../../../../components/ui';
 import { bookingDays, planResult, reminderText, type NextAction } from '../../../../domain/rules';
-import { atHour, dayMonth, weekday } from '../../../../domain/time';
+import { atHour, dayMonth, shortDate, weekday } from '../../../../domain/time';
 import type { Barriers, BookingKind } from '../../../../domain/types';
 import { replaceWith, withVisit } from '../../../../hooks/visitFlow';
 import { colors, fonts } from '../../../../theme';
@@ -30,7 +30,7 @@ function DayPicker({ action, value, onChange }: { action: NextAction; value: num
   const chosen = left(value);
   return (
     <Card
-      title={`${action.title}, ${dayMonth(value)}`}
+      title={`${action.title}, ${shortDate(value)}`}
       right={offline ? <Chip>Places not known</Chip> : chosen === undefined ? <ActivityIndicator color={colors.sageDark} /> : <Chip tone={chosen === 0 ? 'red' : chosen < 4 ? 'amber' : 'green'}>{chosen === 0 ? 'Full' : `${chosen} left`}</Chip>}
     >
       <View accessibilityRole="radiogroup" style={styles.days}>
@@ -84,9 +84,9 @@ export default withVisit(function Book({ visit, person }) {
 
 const styles = StyleSheet.create({
   days: { flexDirection: 'row', gap: 6, padding: 6 },
-  day: { flex: 1, alignItems: 'center', borderRadius: 18, paddingVertical: 10, backgroundColor: '#EEF1EF' },
-  dayOn: { backgroundColor: colors.ink },
+  day: { flex: 1, alignItems: 'center', borderRadius: 19, paddingVertical: 12, backgroundColor: '#EEF3F0' },
+  dayOn: { backgroundColor: colors.sageDark },
   dayFull: { opacity: 0.4 },
   dayName: { fontSize: 13 },
-  dayNumber: { fontFamily: fonts.head, fontSize: 20, lineHeight: 26 },
+  dayNumber: { fontFamily: fonts.headBold, fontSize: 21, lineHeight: 27 },
 });

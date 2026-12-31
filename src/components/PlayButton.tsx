@@ -8,16 +8,21 @@ import { colors, fonts } from '../theme';
 import { Line } from './Icon';
 import { go, Press, Text } from './ui';
 
-const BARS = [0, 1, 2, 3, 4];
+/** The heights of the sound wave, from 0 to 1. */
+const WAVE = [0.3, 0.55, 0.85, 0.5, 1, 0.7, 0.4, 0.8, 0.55, 0.95, 0.6, 0.35, 0.7, 0.45, 0.25];
 
-function Bar({ index }: { index: number }) {
-  const h = useSharedValue(0.3);
+function Bar({ index, height, on }: { index: number; height: number; on: boolean }) {
+  const scale = useSharedValue(1);
   useEffect(() => {
-    h.value = withDelay(index * 90, withRepeat(withTiming(1, { duration: 320 }), -1, true));
-    return () => cancelAnimation(h);
-  }, [h, index]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scaleY: h.value }] }));
-  return <Animated.View style={[styles.bar, style]} />;
+    if (!on) {
+      scale.value = withTiming(1, { duration: 160 });
+      return;
+    }
+    scale.value = withDelay((index % 5) * 80, withRepeat(withTiming(0.35, { duration: 300 }), -1, true));
+    return () => cancelAnimation(scale);
+  }, [scale, index, on]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleY: scale.value }] }));
+  return <Animated.View style={[styles.bar, { height: 24 * height, backgroundColor: on ? '#FFFFFF' : '#8DBBA5' }, style]} />;
 }
 
 /** Plays phrases in the language of the person. Says so clearly when a recording does not exist yet. */
@@ -35,9 +40,9 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
   return (
     <View style={styles.wrap}>
       <Press accessibilityRole="button" accessibilityLabel={label} onPress={() => (on ? stopVoice() : void playPhrases(ids, lang))} style={[styles.button, on ? styles.on : null]}>
-        <Line name={on ? 'stop' : 'play'} size={18} color={on ? '#FFFFFF' : colors.sageInk} />
+        <View style={[styles.round, on ? styles.roundOn : null]}><Line name={on ? 'stop' : 'play'} size={18} color={on ? colors.sageDark : '#FFFFFF'} width={2.4} /></View>
         <Text style={styles.text} color={on ? '#FFFFFF' : colors.sageInk}>{label}</Text>
-        {on ? <View style={styles.wave}>{BARS.map((i) => <Bar key={i} index={i} />)}</View> : null}
+        <View style={styles.wave}>{WAVE.map((h, i) => <Bar key={i} index={i} height={h} on={on} />)}</View>
       </Press>
       {none ? (
         <Press accessibilityRole="button" onPress={() => go(`/settings/voice?phrase=${missing}`)} style={styles.missing}>
@@ -61,12 +66,14 @@ export function Talk({ id, size = 24 }: { id: PhraseId; size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'flex-start', gap: 8 },
-  button: { minHeight: 46, borderRadius: 23, backgroundColor: colors.sageSoft, paddingLeft: 14, paddingRight: 18, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  wrap: { gap: 8 },
+  button: { minHeight: 56, borderRadius: 28, backgroundColor: colors.sageSoft, paddingLeft: 7, paddingRight: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.sageDark, alignItems: 'center', justifyContent: 'center' },
+  roundOn: { backgroundColor: '#FFFFFF' },
   on: { backgroundColor: colors.sageDark },
-  text: { fontFamily: fonts.semi, fontSize: 14, lineHeight: 18 },
-  wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 18, marginLeft: 2 },
-  bar: { width: 3, height: 18, borderRadius: 2, backgroundColor: '#FFFFFF' },
+  text: { flex: 1, minWidth: 0, fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 20 },
+  wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 26 },
+  bar: { width: 3, borderRadius: 2 },
   missing: { backgroundColor: '#FDEACC', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
   talk: { gap: 10 },
   english: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
