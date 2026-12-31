@@ -43,7 +43,7 @@ export function PinSetup({ onDone }: { onDone: (pin: string) => Promise<void> | 
 
   return (
     <View style={{ gap: 16 }}>
-      <Text variant="section" center>{first === null ? 'Choose 4 numbers' : 'Enter the same 4 numbers again'}</Text>
+      <Text variant="heading" center>{first === null ? 'Choose 4 numbers' : 'Enter the same 4 numbers again'}</Text>
       <PinDots filled={pin.length} error={!!problem} />
       <Keypad onKey={press} onDelete={() => setPin(pin.slice(0, -1))} />
       {problem ? <Note tone="red">{problem}</Note> : null}

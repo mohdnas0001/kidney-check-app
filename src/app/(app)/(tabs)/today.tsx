@@ -63,7 +63,7 @@ export default function Today() {
           return p ? <Row key={e.id} icon="hospital" title={`Did ${p.name} arrive?`} sub="Call the hospital today" right={<Chip tone="red">Check</Chip>} onPress={() => go(`/emergency/${e.id}/arrival`)} /> : null;
         })}
         <Row icon="person" title={open > 0 ? `${plural(open, 'person is', 'people are')} still open` : 'Nobody is still open'} sub={open > 0 ? 'Finish or book them' : 'Every visit is finished'} right={open > 0 ? <Chip tone="main">Queue</Chip> : <Chip tone="green">Done</Chip>} onPress={open > 0 ? () => go('/queue') : undefined} />
-        <Row icon="phone" title="Calls and home visits made" right={String(calls)} onPress={() => go('/follow-up')} />
+        <Row icon="call" title="Calls and home visits made" right={String(calls)} onPress={() => go('/follow-up')} />
         <Row icon="kit" title="Urine tests left" sub={`${supplies.cups} cups, ${supplies.cards} cards`} right={<Chip tone={low ? 'amber' : 'green'}>{supplies.urineTests}</Chip>} />
       </Card>
     </Screen>

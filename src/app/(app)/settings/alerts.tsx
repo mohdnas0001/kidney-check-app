@@ -23,14 +23,14 @@ const hour = (h: number) => `${String(h).padStart(2, '0')}:00`;
 function Hours({ label, value, onChange }: { label: string; value: number; onChange: (h: number) => void }) {
   const step = (by: number) => onChange((value + by + 24) % 24);
   const button = (text: string, by: number, name: string) => (
-    <Press accessibilityRole="button" accessibilityLabel={name} onPress={() => step(by)} style={styles.step}><Text variant="section">{text}</Text></Press>
+    <Press accessibilityRole="button" accessibilityLabel={name} onPress={() => step(by)} style={styles.step}><Text variant="heading">{text}</Text></Press>
   );
   return (
     <View style={styles.hours}>
       <Text variant="small">{label}</Text>
       <View style={styles.stepper}>
         {button('−', -1, `${label}, one hour earlier`)}
-        <Text variant="section" style={styles.time}>{hour(value)}</Text>
+        <Text variant="heading" style={styles.time}>{hour(value)}</Text>
         {button('+', 1, `${label}, one hour later`)}
       </View>
     </View>
@@ -69,7 +69,7 @@ export default function AlertSettings() {
         )}
         <Row icon="bell" title="All alerts" right={<Toggle label="All alerts" value={s.enabled} onChange={(enabled) => update({ enabled })} />} />
         <Row
-          icon="message" title="Sound" sub="Urgent alerts always make a sound"
+          icon="sound" title="Sound" sub="Urgent alerts always make a sound"
           right={<Toggle label="Sound" value={s.sound} disabled={!s.enabled} onChange={(sound) => { forgetPlannedAlerts(); update({ sound }); if (sound) chime('normal'); }} />}
         />
       </Card>
@@ -97,7 +97,7 @@ export default function AlertSettings() {
 }
 
 const styles = StyleSheet.create({
-  range: { flexDirection: 'row', gap: 10, padding: 8 },
+  range: { flexDirection: 'row', gap: 12, padding: 12 },
   hours: { flex: 1, gap: 6, alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', backgroundColor: colors.track, borderRadius: 22, padding: 4 },
   step: { width: 44, height: 44, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

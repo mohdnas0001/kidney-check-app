@@ -42,7 +42,7 @@ export default function Welcome() {
           />
         )}
         <Row
-          icon="shield" title="Open with fingerprint or face" sub={canFinger ? 'Your PIN still works' : 'Not set up on this phone'}
+          icon="finger" title="Open with fingerprint or face" sub={canFinger ? 'Your PIN still works' : 'Not set up on this phone'}
           right={<Toggle label="Open with fingerprint or face" value={fingerprint} disabled={!canFinger} onChange={(on) => void (on ? askBiometrics() : Promise.resolve(false)).then((ok) => updateSettings({ fingerprint: ok }))} />}
         />
       </Card>

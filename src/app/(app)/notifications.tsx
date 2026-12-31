@@ -6,7 +6,7 @@ import { ago, isSameDay } from '../../domain/time';
 import type { AppNotification } from '../../domain/types';
 import { useNow } from '../../hooks/useNow';
 import { useApp } from '../../store';
-import { colors, radius, ripples, tones } from '../../theme';
+import { colors, radius, ripples, space, tones } from '../../theme';
 
 function Item({ item, now }: { item: AppNotification; now: number }) {
   const read = useApp((s) => s.readNotification);
@@ -27,7 +27,7 @@ function Item({ item, now }: { item: AppNotification; now: number }) {
       <View style={styles.words}>
         <Text variant={unread ? 'strong' : 'body'} color={urgent ? tones.red.fg : undefined}>{item.title}</Text>
         <Text variant="small">{item.body}</Text>
-        <Text variant="small" style={styles.time}>{ago(item.at, now)}</Text>
+        <Text variant="tiny" color={colors.soft}>{ago(item.at, now)}</Text>
       </View>
       {unread ? <View accessibilityElementsHidden style={[styles.dot, urgent ? styles.dotUrgent : null]} /> : null}
     </Press>
@@ -62,10 +62,9 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 9, paddingRight: 14, borderRadius: radius.inner, backgroundColor: colors.inner },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: space.inset, borderRadius: radius.inner, backgroundColor: colors.inner },
   read: { backgroundColor: colors.bg },
-  words: { flex: 1, minWidth: 0, gap: 1 },
-  time: { fontSize: 12.5, color: colors.soft },
+  words: { flex: 1, minWidth: 0, gap: 2 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
   dotUrgent: { backgroundColor: colors.red },
 });

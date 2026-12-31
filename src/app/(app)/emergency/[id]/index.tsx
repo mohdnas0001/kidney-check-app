@@ -8,6 +8,7 @@ import { Button, Panel, Screen, Text } from '../../../../components/ui';
 import { confirm } from '../../../../services/confirm';
 import { callNumber } from '../../../../services/phone';
 import { replaceWith, toNextStep, withEmergency } from '../../../../hooks/visitFlow';
+import { useShort } from '../../../../hooks/useShort';
 import { useApp } from '../../../../store';
 import { colors } from '../../../../theme';
 
@@ -18,6 +19,7 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
   const visit = useApp((s) => s.visits.find((v) => v.id === emergency.visitId));
   const { updateEmergency, cancelEmergency } = useApp.getState();
   const doctor = info?.emergencyContact;
+  const short = useShort();
   const bp = visit?.bp.at(-1);
 
   const call = () => {
@@ -43,18 +45,18 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
     >
       <StatusBar style="light" />
       <View style={styles.top}>
-        <View style={styles.mark}><Pulse size={68} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={34} color={colors.redDeep} /></View></Pulse></View>
-        <Text accessibilityRole="header" color="#FFFFFF" variant="display" style={styles.title}>Send to hospital now</Text>
-        <Text color="#FFFFFF" style={styles.sub}>{`Stop all other tests. Stay with ${firstName(person)} until the car leaves.`}</Text>
+        <View style={styles.mark}><Pulse size={68} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={32} color={colors.redDeep} /></View></Pulse></View>
+        <Text accessibilityRole="header" color="#FFFFFF" variant={short ? 'display' : 'reading'}>Send to hospital now</Text>
+        <Text color="#FFFFFF">{`Stop all other tests. Stay with ${firstName(person)} until the car leaves.`}</Text>
       </View>
       <Panel>
-        <Talk id="hospitalNow" size={22} />
+        <Talk id="hospitalNow" />
         <PlayButton ids={['hospitalNow']} />
       </Panel>
       <Panel style={styles.reason}>
         <Text variant="small">Reason</Text>
-        <Text variant="section">{reasons[emergency.reason]}</Text>
-        {emergency.reason === 'veryHighPressure' && bp ? <Text color={colors.red} variant="number">{`${bp.systolic}/${bp.diastolic}`}</Text> : null}
+        <Text variant="heading">{reasons[emergency.reason]}</Text>
+        {emergency.reason === 'veryHighPressure' && bp ? <Text color={colors.red} variant="display">{`${bp.systolic}/${bp.diastolic}`}</Text> : null}
         {doctor ? <Text variant="small">{`${doctor.hospital}, ${doctor.phone}`}</Text> : null}
       </Panel>
     </Screen>
@@ -62,11 +64,9 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { gap: 8, paddingTop: 30, paddingBottom: 12, paddingHorizontal: 4 },
+  top: { gap: 8, paddingTop: 30, paddingBottom: 12 },
   mark: { paddingBottom: 22, paddingLeft: 10 },
   sign: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 40, lineHeight: 44, letterSpacing: -1.6 },
-  sub: { fontSize: 17, lineHeight: 24 },
   call: { minHeight: 64 },
   reason: { gap: 4 },
 });

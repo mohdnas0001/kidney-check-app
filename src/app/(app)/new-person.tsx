@@ -8,8 +8,8 @@ import { registrationStop, toBirthYear } from '../../domain/rules';
 import type { PhoneType, Sex } from '../../domain/types';
 import { useNow } from '../../hooks/useNow';
 import { toNextStep, toQueue } from '../../hooks/visitFlow';
-import { fonts } from '../../theme';
 import { useApp } from '../../store';
+import { colors } from '../../theme';
 
 const stopText = {
   child: 'This check is for adults. Refer anyone under 18 to the clinic.',
@@ -17,7 +17,7 @@ const stopText = {
   badAge: 'Enter a correct age or year of birth.',
 };
 
-const Label = ({ children }: { children: string }) => <Text variant="small" style={styles.label}>{children}</Text>;
+const Label = ({ children }: { children: string }) => <Text variant="label" color={colors.soft} style={styles.label}>{children}</Text>;
 
 export default function NewPerson() {
   const { name: given = '' } = useLocalSearchParams<{ name?: string }>();
@@ -58,7 +58,7 @@ export default function NewPerson() {
       }
     >
       <Header title="New person" back="/matches" />
-      <Card title="Who they are" pad={10}>
+      <Card title="Who they are" whole>
         <View style={styles.form}>
           <Field label="Full name" value={name} onChangeText={setName} autoCapitalize="words" placeholder="Name and surname" />
           <View style={styles.two}>
@@ -80,7 +80,7 @@ export default function NewPerson() {
       </Card>
       {shownStop ? <Note tone={hardStop ? 'red' : 'amber'}>{stopText[shownStop]}</Note> : null}
       {hardStop ? null : (
-        <Card title="How to reach them" pad={10}>
+        <Card title="How to reach them" whole>
           <View style={styles.form}>
             <Segmented label="Whose phone" options={[{ value: 'own', label: 'Own' }, { value: 'shared', label: 'Shared' }, { value: 'none', label: 'No phone' }]} value={phoneType} onChange={setPhoneType} />
             {phoneType === 'own' || phoneType === 'shared' ? <Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" placeholder="0803 000 0000" /> : null}
@@ -95,6 +95,6 @@ export default function NewPerson() {
 
 const styles = StyleSheet.create({
   form: { gap: 14 },
-  two: { flexDirection: 'row', gap: 10 },
-  label: { fontFamily: fonts.medium, paddingHorizontal: 4, paddingBottom: 5 },
+  two: { flexDirection: 'row', gap: 12 },
+  label: { paddingBottom: 6 },
 });

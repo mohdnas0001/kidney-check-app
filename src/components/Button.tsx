@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text as RNText, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
-import { colors, fonts, ripples } from '../theme';
-import { Line, type LineName } from './Icon';
+import { colors, ripples, type } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { EASE } from './Motion';
 import { Press } from './Press';
+import { Text } from './Text';
 
 /** `main` is the one thing to do next. Use it once on a screen. */
 type Kind = 'main' | 'light' | 'red' | 'white' | 'onDark' | 'onRed' | 'clear';
@@ -29,8 +30,8 @@ function ArrowBall({ on, run, busy, fill, ink }: { on: SharedValue<number>; run:
     <Animated.View style={[styles.ball, { backgroundColor: fill }, ball]}>
       {busy ? <ActivityIndicator color={ink} /> : (
         <>
-          <Animated.View style={[styles.arrow, leaving]}><Line name="arrow" size={21} color={ink} width={1.8} /></Animated.View>
-          <Animated.View style={[styles.arrow, coming]}><Line name="arrow" size={21} color={ink} width={1.8} /></Animated.View>
+          <Animated.View style={[styles.arrow, leaving]}><Icon name="arrow" color={ink} /></Animated.View>
+          <Animated.View style={[styles.arrow, coming]}><Icon name="arrow" color={ink} /></Animated.View>
         </>
       )}
     </Animated.View>
@@ -42,7 +43,7 @@ interface Props {
   /** What a screen reader says, when the title alone is not enough. */
   label?: string;
   kind?: Kind;
-  icon?: LineName;
+  icon?: IconName;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
@@ -75,7 +76,7 @@ export function Button({ title, label, kind = 'main', icon, onPress, disabled = 
       style={[styles.button, compact ? styles.compact : null, style]}
     >
       <Animated.View pointerEvents="none" style={[styles.fill, kind === 'light' && !disabled ? styles.edgeLine : null, fill]} />
-      {!withBall && busy ? <ActivityIndicator color={ink} /> : icon ? <View style={withBall ? styles.lead : null}><Line name={icon} size={20} color={ink} width={1.8} /></View> : null}
+      {!withBall && busy ? <ActivityIndicator color={ink} /> : icon ? <View style={withBall ? styles.lead : null}><Icon name={icon} size={compact ? 20 : 24} color={ink} solid={icon === 'play' || icon === 'stop'} /></View> : null}
       <Animated.Text maxFontSizeMultiplier={1.3} style={[styles.text, compact ? styles.textCompact : null, withBall ? [styles.grow, icon ? null : styles.edge] : null, words]}>{title}</Animated.Text>
       {withBall ? <ArrowBall on={on} run={run} busy={busy} fill={look.ball ?? colors.white} ink={look.arrow ?? colors.ink} /> : null}
     </Press>
@@ -86,23 +87,22 @@ export function Button({ title, label, kind = 'main', icon, onPress, disabled = 
 export function SmallAction({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={label ?? title} onPress={onPress} hitSlop={6} ripple={ripples.onDark} round={22} shrink={0.95} style={styles.small}>
-      <RNText maxFontSizeMultiplier={1.2} numberOfLines={1} style={styles.smallText}>{title}</RNText>
+      <Text variant="label" weight="semi" maxFontSizeMultiplier={1.2} numberOfLines={1} color={colors.onAct}>{title}</Text>
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 58, borderRadius: 30, paddingHorizontal: 7, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  button: { minHeight: 58, borderRadius: 30, paddingHorizontal: 7, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   compact: { minHeight: 48, paddingHorizontal: 16, paddingVertical: 6 },
   fill: { ...StyleSheet.absoluteFill, borderRadius: 30, zIndex: -1 },
   edgeLine: { borderWidth: 1, borderColor: colors.line },
   lead: { paddingLeft: 14 },
   ball: { width: BALL, height: BALL, borderRadius: BALL / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   arrow: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  text: { fontFamily: fonts.semi, fontSize: 16.5, lineHeight: 22, letterSpacing: -0.2, textAlign: 'center', flexShrink: 1 },
-  textCompact: { fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  text: { ...type.strong, includeFontPadding: false, textAlign: 'center', flexShrink: 1 },
+  textCompact: { ...type.label, fontFamily: type.strong.fontFamily },
   grow: { flex: 1, minWidth: 0, textAlign: 'left' },
   edge: { paddingLeft: 17 },
-  small: { minHeight: 44, minWidth: 64, borderRadius: 22, paddingHorizontal: 17, alignItems: 'center', justifyContent: 'center', flexShrink: 0, backgroundColor: colors.act },
-  smallText: { fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, color: colors.onAct },
+  small: { minHeight: 44, minWidth: 64, borderRadius: 22, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexShrink: 0, backgroundColor: colors.act },
 });

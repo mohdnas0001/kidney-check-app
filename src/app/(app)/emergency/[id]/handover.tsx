@@ -1,4 +1,3 @@
-import { StyleSheet } from 'react-native';
 import { Segmented, Toggle } from '../../../../components/form';
 import { firstName, Who } from '../../../../components/person';
 import { Button, Card, Cell, Chip, Header, Note, Row, Screen, Text } from '../../../../components/ui';
@@ -62,11 +61,11 @@ export default withEmergency(function Handover({ emergency: e, person }) {
     >
       <Header title="Handover" back={`/emergency/${e.id}`} right={doctor ? <Chip tone="red" label={`Call ${doctor.name}`} onPress={() => void callNumber(doctor.phone)}>Call again</Chip> : null} />
       <Who person={person} />
-      <Card title="Read this to the doctor" right={<Chip tone="red">{clock(e.startedAt)}</Chip>} pad={14}>
-        <Text style={styles.script}>{script(e, person, visit, visit?.place ?? 'the clinic')}</Text>
+      <Card title="Read this to the doctor" right={<Chip tone="red">{clock(e.startedAt)}</Chip>} whole>
+        <Text>{script(e, person, visit, visit?.place ?? 'the clinic')}</Text>
       </Card>
       <Card title="How is the person going?">
-        <Cell pad={7}>
+        <Cell tight>
           <Segmented label="Transport" options={[{ value: 'ambulance', label: 'Ambulance' }, { value: 'car', label: 'Car' }, { value: 'keke', label: 'Keke' }]} value={e.transport ?? null} onChange={(transport) => set({ transport })} />
         </Cell>
         <Row icon="hospital" title="Hospital has been told" right={toggle('hospitalTold', 'Hospital has been told')} />
@@ -77,5 +76,3 @@ export default withEmergency(function Handover({ emergency: e, person }) {
     </Screen>
   );
 });
-
-const styles = StyleSheet.create({ script: { fontSize: 17, lineHeight: 25 } });

@@ -70,7 +70,7 @@ export default withVisit(function Collect({ visit, person }) {
           </>
         ) : (
           <>
-            <Card title="Before the rest" pad={10}><Seated sex={person.sex} /></Card>
+            <Card title="Before the rest" whole><Seated sex={person.sex} /></Card>
             <PlayButton ids={['restNow']} />
           </>
         )}
@@ -97,7 +97,7 @@ export default withVisit(function Collect({ visit, person }) {
       </View>
       <Note tone={waiting ? 'grey' : 'amber'}>{waiting ? `You can help someone else. The app will call you back to ${name}.` : `${name} is ready for you.`}</Note>
       {rest ? <PlayButton ids={['restNow']} /> : null}
-      {rest && waiting ? <Card title={`How ${name} should sit`} pad={10}><Seated sex={person.sex} /></Card> : null}
+      {rest && waiting ? <Card title={`How ${name} should sit`} whole><Seated sex={person.sex} /></Card> : null}
     </Screen>
   );
 });

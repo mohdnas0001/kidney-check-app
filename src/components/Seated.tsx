@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { Sex } from '../domain/types';
-import { colors, fonts, radius } from '../theme';
+import { colors, radius } from '../theme';
 import { Text } from './ui';
 
 const CHECKS = ['Back supported', 'Arm at heart level', 'Feet flat', 'No talking'];
@@ -10,8 +10,8 @@ export const SeatedChecks = () => (
   <View style={styles.checks}>
     {CHECKS.map((c, i) => (
       <View key={c} style={styles.check}>
-        <View style={styles.tick}><Text maxFontSizeMultiplier={1.1} style={styles.count}>{i + 1}</Text></View>
-        <Text style={styles.word}>{c}</Text>
+        <View style={styles.tick}><Text variant="tiny" weight="semi" maxFontSizeMultiplier={1.1}>{i + 1}</Text></View>
+        <Text variant="label" style={styles.word}>{c}</Text>
       </View>
     ))}
   </View>
@@ -57,11 +57,10 @@ export function Seated({ sex }: { sex: Sex }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 12, padding: 6 },
+  wrap: { gap: 12 },
   stage: { aspectRatio: 320 / 188, maxHeight: 200, borderRadius: radius.tile, backgroundColor: colors.tile, paddingHorizontal: 6 },
-  checks: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, paddingHorizontal: 4, paddingVertical: 2 },
+  checks: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
   check: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 },
-  count: { fontFamily: fonts.headBold, fontSize: 12, lineHeight: 16 },
   tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.2, borderColor: colors.field, alignItems: 'center', justifyContent: 'center' },
-  word: { flex: 1, minWidth: 0, fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
+  word: { flex: 1, minWidth: 0 },
 });

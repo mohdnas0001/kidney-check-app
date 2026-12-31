@@ -37,9 +37,9 @@ export default withEmergency(function Arrival({ emergency: e, person }) {
         <>
           <Note tone="red">{`${name} did not reach the hospital. Find out where they are now.`}</Note>
           <Card title="Do this now">
-            {person.phoneType !== 'none' ? <Row icon="phone" title={`Call ${name} or the family`} sub={person.phone} onPress={() => void callNumber(person.phone)} /> : null}
+            {person.phoneType !== 'none' ? <Row icon="call" title={`Call ${name} or the family`} sub={person.phone} onPress={() => void callNumber(person.phone)} /> : null}
             <Row icon="pin" title="Go to the house if nobody answers" sub={`${person.ward} ward, ${person.landmark.toLowerCase()}`} />
-            {info ? <Row icon="person" title={`Tell your supervisor, ${info.supervisor.name}`} sub={info.supervisor.phone} onPress={() => void callNumber(info.supervisor.phone)} /> : null}
+            {info ? <Row icon="supervisor" title={`Tell your supervisor, ${info.supervisor.name}`} sub={info.supervisor.phone} onPress={() => void callNumber(info.supervisor.phone)} /> : null}
           </Card>
         </>
       ) : null}

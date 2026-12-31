@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import Svg, { Path } from 'react-native-svg';
 import { placeOn, SCALES, zoneOf, type Zone } from '../domain/scales';
 import type { BpReading } from '../domain/types';
-import { colors, fonts, tabular, tones } from '../theme';
+import { colors, tabular, tones } from '../theme';
 import { EASE } from './Motion';
 import { Text } from './ui';
 
@@ -45,8 +45,8 @@ export function Scale({ zones, value, title, shown }: Props) {
     <View accessible accessibilityLabel={`${title ? `${title}, ` : ''}${now ? `${shown ?? value}, ${now.label}` : 'no number yet'}`} style={styles.wrap}>
       {title ? (
         <View style={styles.head}>
-          <Text variant="small" style={styles.title}>{title}</Text>
-          {now ? <Text style={styles.shown}>{shown ? `${shown}  ` : ''}<Text style={styles.word} color={tones[now.tone].fg}>{now.label}</Text></Text> : null}
+          <Text variant="label" color={colors.soft}>{title}</Text>
+          {now ? <Text variant="strong" style={tabular}>{shown ? `${shown}  ` : ''}<Text variant="label" weight="semi" color={tones[now.tone].fg}>{now.label}</Text></Text> : null}
         </View>
       ) : null}
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.track}>
@@ -58,7 +58,7 @@ export function Scale({ zones, value, title, shown }: Props) {
         {at === null ? null : <Animated.View style={[styles.needle, needle]}><View style={styles.head2} /></Animated.View>}
       </View>
       <View style={styles.limits}>
-        {zones.slice(1).map((z, i) => <Text key={z.from} maxFontSizeMultiplier={1.2} style={[styles.limit, { left: `${((i + 1) / zones.length) * 100}%` }]} color={colors.soft} center>{z.from}</Text>)}
+        {zones.slice(1).map((z, i) => <Text key={z.from} variant="tiny" maxFontSizeMultiplier={1.2} style={[styles.limit, { left: `${((i + 1) / zones.length) * 100}%` }]} color={colors.soft} center>{z.from}</Text>)}
       </View>
     </View>
   );
@@ -78,12 +78,9 @@ const styles = StyleSheet.create({
   pair: { gap: 16 },
   wrap: { gap: 5 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
-  title: { fontFamily: fonts.medium },
-  shown: { fontFamily: fonts.headBold, fontSize: 15.5, lineHeight: 20 },
-  word: { fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 20 },
   track: { height: HEIGHT },
   needle: { position: 'absolute', top: 0, bottom: 0, width: 3, marginLeft: -1.5, borderRadius: 2, backgroundColor: colors.ink, alignItems: 'center', boxShadow: '0px 0px 0px 2px #FFFFFF' },
   head2: { width: 9, height: 9, borderRadius: 5, marginTop: -3, backgroundColor: colors.ink },
   limits: { height: 16 },
-  limit: { position: 'absolute', width: 40, marginLeft: -20, fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 16, ...tabular },
+  limit: { position: 'absolute', width: 40, marginLeft: -20, ...tabular },
 });

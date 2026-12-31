@@ -38,7 +38,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
         <Svg width={FRAME} height={FRAME} viewBox="0 0 230 230" style={StyleSheet.absoluteFill}>
           <Path d="M5 50V25A20 20 0 0 1 25 5h25M180 5h25a20 20 0 0 1 20 20v25M225 180v25a20 20 0 0 1-20 20h-25M50 225H25a20 20 0 0 1-20-20v-25" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" fill="none" />
         </Svg>
-        {live ? null : <Icon name="card" size={84} color="rgba(255,255,255,0.55)" width={0.9} />}
+        {live ? null : <Icon name="card" size={40} color="#FFFFFF" />}
         <Animated.View style={[styles.beam, beam]}>
           <LinearGradient colors={['rgba(168,213,197,0)', colors.mint, 'rgba(168,213,197,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.beamFill} />
         </Animated.View>
@@ -47,7 +47,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
         {permission && !permission.granted && Platform.OS !== 'web' ? (
           <Button title={permission.canAskAgain ? 'Allow the camera' : 'Allow the camera in phone settings'} kind="light" compact disabled={!permission.canAskAgain} onPress={() => void ask()} />
         ) : (
-          <Text style={styles.hint} color="#FFFFFF" center>{Platform.OS === 'web' ? 'The camera works on a phone. Use a demo card here.' : hint}</Text>
+          <Text variant="label" color="#FFFFFF" center>{Platform.OS === 'web' ? 'The camera works on a phone. Use a demo card here.' : hint}</Text>
         )}
       </View>
     </View>
@@ -60,5 +60,4 @@ const styles = StyleSheet.create({
   beam: { position: 'absolute', top: 0, left: 14, right: 14, height: 2 },
   beamFill: { flex: 1, borderRadius: 2 },
   bottom: { position: 'absolute', left: 16, right: 16, bottom: 12, alignItems: 'center' },
-  hint: { fontSize: 14, lineHeight: 19 },
 });

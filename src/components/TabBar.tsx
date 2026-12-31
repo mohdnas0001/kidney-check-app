@@ -5,16 +5,16 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { followUpList } from '../domain/followUp';
 import { useApp } from '../store';
-import { colors, fonts, ripples, shadowStrong } from '../theme';
-import { Line, type LineName } from './Icon';
+import { colors, ripples, shadowStrong } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { EASE } from './Motion';
 import { Press } from './Press';
 import { go, Text } from './ui';
 
-const TABS: Record<string, { icon: LineName; label: string }> = {
+const TABS: Record<string, { icon: IconName; label: string }> = {
   queue: { icon: 'queue', label: 'Queue' },
   'follow-up': { icon: 'follow', label: 'Follow-up' },
-  today: { icon: 'day', label: 'Today' },
+  today: { icon: 'chart', label: 'Today' },
 };
 
 const WIDTH = 80;
@@ -36,12 +36,12 @@ function Slider({ at }: { at: number }) {
   return <Animated.View style={[styles.slider, pill]} />;
 }
 
-function Tab({ on, icon, label, dot, onPress }: { on: boolean; icon: LineName; label: string; dot: boolean; onPress: () => void }) {
+function Tab({ on, icon, label, dot, onPress }: { on: boolean; icon: IconName; label: string; dot: boolean; onPress: () => void }) {
   const ink = on ? colors.onAct : colors.ink;
   return (
     <Press accessibilityRole="tab" accessibilityLabel={label} aria-selected={on} onPress={onPress} shrink={0.95} style={styles.tab}>
-      <View><Line name={icon} size={21} color={ink} width={1.7} /></View>
-      <Text maxFontSizeMultiplier={1} numberOfLines={1} color={ink} style={styles.word}>{label}</Text>
+      <View><Icon name={icon} color={ink} /></View>
+      <Text variant="tiny" weight="semi" maxFontSizeMultiplier={1} numberOfLines={1} color={ink}>{label}</Text>
       {dot && !on ? <View style={styles.dot} /> : null}
     </Press>
   );
@@ -76,7 +76,7 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
         })}
       </View>
       <Press accessibilityRole="button" accessibilityLabel="Scan a card or add a person" onPress={() => go('/scan')} shrink={0.94} ripple={ripples.onDark} round={33} style={styles.scan}>
-        <View><Line name="scan" size={26} color={colors.white} width={1.7} /></View>
+        <View><Icon name="scan" size={32} color={colors.white} /></View>
       </Press>
     </View>
   );
@@ -87,7 +87,6 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', padding: PAD, borderRadius: 33, backgroundColor: colors.white, ...shadowStrong },
   slider: { position: 'absolute', top: PAD, height: HEIGHT, borderRadius: HEIGHT / 2, backgroundColor: colors.act },
   tab: { width: WIDTH, height: HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  word: { fontFamily: fonts.semi, fontSize: 12, lineHeight: 15 },
-  dot: { position: 'absolute', top: 8, right: 24, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.white },
+  dot: { position: 'absolute', top: 7, right: 25, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.white },
   scan: { width: 66, height: 66, borderRadius: 33, backgroundColor: colors.pine, alignItems: 'center', justifyContent: 'center', ...shadowStrong },
 });

@@ -87,14 +87,21 @@ Everything the app needs from a server is the `Api` interface in `src/api/types.
 ```
 src/
   app/          screens (Expo Router)
-  theme.ts      colours, type and shapes. theme.test.ts checks that every pair is easy to read
-  components/   buttons, cards, line icons, timers, result scales and the logo
+  theme.ts      colours, text sizes and shapes. theme.test.ts checks that every pair is easy to read
+  components/   buttons, cards, icons, timers, result scales and the logo
   domain/       medical rules, the words that explain them, visit steps, follow-up, alerts (no phone code, all tested)
   api/          server interface, mock server, made-up people
   services/     alerts, voice, PIN, fingerprint, sign-in
   store/        records on the phone
   i18n/         Hausa and English phrases
 ```
+
+Text and icons follow one standard, and `type.test.ts` fails when a screen leaves it.
+
+- **Text:** one typeface (Inter), eight sizes and three weights, all in `type` in `src/theme.ts`. A screen picks one with `<Text variant="title">` and never sets its own size.
+- **Icons:** all from [Hugeicons](https://hugeicons.com) (free set, MIT licence), listed in `src/components/Icon.tsx`. To add one, import it there and give it a short name.
+- **An icon with words:** use `IconText`, so both stand on the same centre line, also when the words wrap or the phone uses large text.
+- **Spacing:** words and icons start 18 points from the edge of every card (`space` in `src/theme.ts`).
 
 ## Check your changes
 

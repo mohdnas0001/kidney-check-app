@@ -37,7 +37,7 @@ export function ConfirmDialog() {
       <Pressable aria-hidden focusable={false} onPress={closeQuestion} style={StyleSheet.absoluteFill} />
       <Animated.View entering={FadeInDown.duration(200)} role="alertdialog" aria-modal aria-label={question.title} style={styles.card}>
         <View style={styles.words}>
-          <Text variant="section">{question.title}</Text>
+          <Text variant="heading">{question.title}</Text>
           <Text color={colors.soft}>{question.message}</Text>
         </View>
         <Button title={question.yes} kind={question.destructive ? 'red' : 'main'} onPress={answer} />

@@ -4,9 +4,9 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import Svg, { Path } from 'react-native-svg';
 import { countdown } from '../domain/time';
 import { useNow } from '../hooks/useNow';
-import { colors, fonts, tabular, tones } from '../theme';
-import { Icon, Line, type IconName } from './Icon';
-import { Panel, Text } from './ui';
+import { colors, tabular, tones } from '../theme';
+import { Icon, type IconName } from './Icon';
+import { IconText, Panel, Text } from './ui';
 
 const TICKS = 60;
 
@@ -60,13 +60,10 @@ export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' 
           </Svg>
         </View>
         {done ? null : <Animated.View pointerEvents="none" style={[styles.hand, hand]}><View style={styles.point} /></Animated.View>}
-        {done ? <View><Line name="check" size={big ? 40 : 28} color={tones.green.fg} width={1.8} /></View> : null}
-        <Text maxFontSizeMultiplier={1.1} color={done ? tones.green.fg : colors.ink} style={[styles.time, big ? styles.timeBig : null, done ? styles.done : null]}>{done ? doneText : countdown(left)}</Text>
+        {done ? <View><Icon name="check" size={big ? 40 : 32} color={tones.green.fg} /></View> : null}
+        <Text variant={done ? 'strong' : big ? 'reading' : 'display'} maxFontSizeMultiplier={1.1} color={done ? tones.green.fg : colors.ink} style={tabular}>{done ? doneText : countdown(left)}</Text>
       </View>
-      <View style={styles.label}>
-        <Icon name={icon} size={20} />
-        <Text variant="strong">{label}</Text>
-      </View>
+      <IconText icon={icon}>{label}</IconText>
     </Panel>
   );
 }
@@ -75,8 +72,4 @@ const styles = StyleSheet.create({
   panel: { flex: 1, alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 16 },
   hand: { ...StyleSheet.absoluteFill, alignItems: 'center' },
   point: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.pine },
-  time: { fontFamily: fonts.head, fontSize: 30, lineHeight: 36, letterSpacing: -1, ...tabular },
-  timeBig: { fontSize: 52, lineHeight: 60, letterSpacing: -2.2 },
-  done: { fontFamily: fonts.semi, fontSize: 16, lineHeight: 21, letterSpacing: 0 },
-  label: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

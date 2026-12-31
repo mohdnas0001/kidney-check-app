@@ -1,5 +1,5 @@
 import { Fold } from '../../../../components/Fold';
-import type { IconName, LineName } from '../../../../components/Icon';
+import type { IconName } from '../../../../components/Icon';
 import { firstName } from '../../../../components/person';
 import { PlayButton, Talk } from '../../../../components/PlayButton';
 import { Report } from '../../../../components/Report';
@@ -15,12 +15,12 @@ import { useApp } from '../../../../store';
 import type { Report as Tone } from '../../../../theme';
 
 const icons: Record<BookingKind, IconName> = { urine: 'cup', bp: 'cuff', clinic: 'hospital' };
-const looks: Record<ResultLevel, { text: string; sub: string; tone: Tone; mark: LineName }> = {
+const looks: Record<ResultLevel, { text: string; sub: string; tone: Tone; mark: IconName }> = {
   normal: { text: 'No problem found today', sub: 'This does not rule out kidney disease. Check again in one year.', tone: 'green', mark: 'check' },
   repeat: { text: 'Needs another test', sub: 'Today’s result is not a diagnosis.', tone: 'amber', mark: 'sync' },
-  clinic: { text: 'Needs the clinic', sub: 'The clinic must confirm this result.', tone: 'red', mark: 'mark' },
+  clinic: { text: 'Needs the clinic', sub: 'The clinic must confirm this result.', tone: 'red', mark: 'alert' },
 };
-const askedFor = { text: 'You asked for the clinic', sub: 'The clinic checks this person because you decided it.', tone: 'amber', mark: 'user' } as const;
+const askedFor = { text: 'You asked for the clinic', sub: 'The clinic checks this person because you decided it.', tone: 'amber', mark: 'person' } as const;
 
 export default withVisit(function Result({ visit, person }) {
   const { finishVisit, undoReviews } = useApp.getState();
@@ -44,7 +44,7 @@ export default withVisit(function Result({ visit, person }) {
       <VisitTop person={person} stage="Result" />
       <Report title={look.text} sub={look.sub} tone={look.tone} mark={look.mark} />
       <Panel>
-        <Talk id={plan.phrase} size={21} />
+        <Talk id={plan.phrase} />
         <PlayButton ids={[plan.phrase]} />
       </Panel>
       {none ? (

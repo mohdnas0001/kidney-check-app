@@ -4,7 +4,7 @@ import type { IconName } from './Icon';
 export const categoryIcon: Record<NotificationCategory, IconName> = {
   emergency: 'hospital',
   timers: 'clock',
-  followUp: 'phone',
+  followUp: 'follow',
   records: 'cloud',
   supplies: 'kit',
 };

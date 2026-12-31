@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Card, Chip, Header, Hint, Note, Press, Screen, Text } from '../../../components/ui';
-import { Line } from '../../../components/Icon';
+import { Icon } from '../../../components/Icon';
 import { countdown } from '../../../domain/time';
 import { phraseGroups, phraseIds, phrases, type PhraseId } from '../../../i18n/phrases';
 import { approvedClips } from '../../../i18n/voiceApproved';
@@ -13,7 +13,7 @@ import { success, warn } from '../../../services/haptics';
 import { keepRecording, removeRecording } from '../../../services/recordings';
 import { playPhrases, stopVoice, useVoice } from '../../../services/voice';
 import { useApp } from '../../../store';
-import { colors, fonts, radius, tones } from '../../../theme';
+import { colors, radius, space, tones } from '../../../theme';
 
 const MAX_SECONDS = 40;
 
@@ -36,7 +36,7 @@ function Phrase({ id, open, onOpen, recording, onRecord, onStop, seconds }: {
     <View style={styles.phrase}>
       <Press accessibilityRole="button" aria-expanded={open} onPress={onOpen} style={styles.head}>
         <View style={styles.words}>
-          <Text accessibilityLanguage="ha" style={styles.ha}>{phrases[id].ha}</Text>
+          <Text accessibilityLanguage="ha" variant="strong">{phrases[id].ha}</Text>
           <Text variant="small">{phrases[id].en}</Text>
         </View>
         <Chip tone={status.tone}>{status.text}</Chip>
@@ -49,7 +49,7 @@ function Phrase({ id, open, onOpen, recording, onRecord, onStop, seconds }: {
             <Button title={saved ? 'Record again' : 'Record'} icon="mic" kind="main" compact onPress={onRecord} style={styles.grow} />
           )}
           {(saved || shipped) && !recording ? <Button title={playing ? 'Stop' : 'Play'} icon={playing ? 'stop' : 'play'} kind="light" compact onPress={() => (playing ? stopVoice() : void playPhrases([id], 'ha'))} style={styles.grow} /> : null}
-          {saved && !recording ? <Press accessibilityRole="button" accessibilityLabel="Delete this recording" onPress={erase} style={styles.bin}><Line name="bin" color={colors.red} /></Press> : null}
+          {saved && !recording ? <Press accessibilityRole="button" accessibilityLabel="Delete this recording" onPress={erase} style={styles.bin}><Icon name="bin" color={colors.red} /></Press> : null}
           {saved && !recording ? (
             <Button title={saved.checked ? 'Checked by a Hausa speaker' : 'Mark as checked by a Hausa speaker'} icon="check" kind={saved.checked ? 'main' : 'light'} compact onPress={() => checkRecording(id, !saved.checked)} style={styles.full} />
           ) : null}
@@ -120,9 +120,9 @@ export default function VoiceStudio() {
   return (
     <Screen>
       <Header title="Hausa voice" back="/settings" />
-      <Card pad={14}>
+      <Card whole>
         <View style={styles.progressHead}>
-          <Text variant="number">{`${done}/${phraseIds.length}`}</Text>
+          <Text variant="display">{`${done}/${phraseIds.length}`}</Text>
           <Text variant="small" style={styles.words}>{`phrases recorded, ${checked} checked by a Hausa speaker`}</Text>
         </View>
         <View accessibilityRole="progressbar" aria-valuemin={0} aria-valuemax={phraseIds.length} aria-valuenow={done} style={styles.track}>
@@ -148,13 +148,12 @@ export default function VoiceStudio() {
 
 const styles = StyleSheet.create({
   phrase: { borderRadius: radius.inner, backgroundColor: colors.inner },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 13 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: space.inset },
   words: { flex: 1, minWidth: 0, gap: 3 },
-  ha: { fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 21 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingBottom: 12 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: space.inset, paddingBottom: space.inset },
   grow: { flexGrow: 1 },
   full: { flexBasis: '100%' },
-  bin: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.red.bg },
+  bin: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.red.bg },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden', marginTop: 10 },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },

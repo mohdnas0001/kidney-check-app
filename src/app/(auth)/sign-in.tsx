@@ -31,7 +31,7 @@ export default function SignIn() {
       }
     >
       <Brand big title="Kidney check" sub="Sign in with the phone number your supervisor added." />
-      <Card pad={12}>
+      <Card whole>
         <View style={styles.fields}>
           <Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" autoComplete="tel" textContentType="telephoneNumber" placeholder="0803 000 0000" returnKeyType="next" />
           <Field label="Password" value={password} onChangeText={setPassword} secret autoCapitalize="none" autoComplete="current-password" textContentType="password" placeholder="Your password" returnKeyType="go" onSubmitEditing={() => ready && submit()} />

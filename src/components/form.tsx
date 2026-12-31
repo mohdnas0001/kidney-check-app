@@ -3,8 +3,8 @@ import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps, 
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useShort } from '../hooks/useShort';
 import { tap } from '../services/haptics';
-import { colors, fonts, radius, ripples, tones } from '../theme';
-import { Line, type LineName } from './Icon';
+import { colors, radius, ripples, space, tones, type } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { EASE } from './Motion';
 import { Press } from './Press';
 import { Text } from './ui';
@@ -25,9 +25,9 @@ export function Field({ label, error, secret, search, ...input }: TextInputProps
   const { setFocused, light } = useFocusLight(!!error);
   return (
     <View style={styles.flex}>
-      <Text variant="small" style={styles.label}>{label}</Text>
+      <Text variant="label" color={colors.soft} style={styles.label}>{label}</Text>
       <Animated.View style={[styles.box, search ? styles.boxSearch : null, light]}>
-        {search ? <View style={styles.glass}><Line name="search" size={20} color={colors.soft} /></View> : null}
+        {search ? <View style={styles.glass}><Icon name="search" size={20} /></View> : null}
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={colors.faint}
@@ -46,7 +46,7 @@ export function Field({ label, error, secret, search, ...input }: TextInputProps
         />
         {secret ? (
           <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Show password' : 'Hide password'} hitSlop={8} onPress={() => setHidden(!hidden)} style={styles.eye}>
-            <Line name="eye" color={hidden ? colors.faint : colors.ink} />
+            <Icon name={hidden ? 'eye' : 'eyeOff'} size={20} />
           </Pressable>
         ) : null}
       </Animated.View>
@@ -61,7 +61,7 @@ export function BigNumber({ label, value, onChange, decimal, autoFocus }: { labe
   const { setFocused, light } = useFocusLight();
   return (
     <View style={styles.flex}>
-      <Text variant="small" style={[styles.label, styles.center]}>{label}</Text>
+      <Text variant="label" color={colors.soft} center style={styles.label}>{label}</Text>
       <AnimatedInput
         accessibilityLabel={label}
         inputMode={decimal ? 'decimal' : 'numeric'}
@@ -109,7 +109,7 @@ export function Segmented<T extends string | boolean>({ label, options, value, o
         return (
           <Press key={String(o.value)} accessibilityRole="radio" aria-checked={on} onPress={() => onChange(o.value)} style={styles.segment}>
             {i > 0 && at !== i && at !== i - 1 ? <View style={styles.divider} /> : null}
-            <Text style={styles.segmentText} color={on ? colors.onAct : colors.ink} center>{o.label}</Text>
+            <Text variant="label" weight="semi" color={on ? colors.onAct : colors.ink} center>{o.label}</Text>
           </Press>
         );
       })}
@@ -142,7 +142,7 @@ export function Toggle({ label, value, onChange, on = 'ON', off = 'OFF', disable
       style={disabled ? styles.dim : null}
     >
       <Animated.View style={[styles.toggle, track]}>
-        <Text variant="small" maxFontSizeMultiplier={1.1} style={[styles.toggleWord, value ? styles.wordLeft : styles.wordRight]} color={value ? colors.onAct : colors.soft}>{value ? on : off}</Text>
+        <Text variant="tiny" weight="semi" maxFontSizeMultiplier={1.1} style={[styles.toggleWord, value ? styles.wordLeft : styles.wordRight]} color={value ? colors.onAct : colors.soft}>{value ? on : off}</Text>
         <Animated.View style={[styles.knob, knob]} />
       </Animated.View>
     </Pressable>
@@ -156,7 +156,7 @@ export const Answers = ({ children }: { children: ReactNode }) => <View style={s
 const SEE_ANSWER = 230;
 
 /** An answer to a question that is read aloud. It fills with black, or red for danger, then the next question comes. */
-export function AnswerButton({ title, sub, icon, danger, selected, onPress }: { title: string; sub?: string; icon: LineName; danger?: boolean; selected?: boolean; onPress: () => void }) {
+export function AnswerButton({ title, sub, icon, danger, selected, onPress }: { title: string; sub?: string; icon: IconName; danger?: boolean; selected?: boolean; onPress: () => void }) {
   const [picked, setPicked] = useState(false);
   const short = useShort();
   const on = picked || !!selected;
@@ -182,9 +182,9 @@ export function AnswerButton({ title, sub, icon, danger, selected, onPress }: { 
   return (
     <Press accessibilityRole="button" disabled={picked} onPress={() => setPicked(true)} ripple={ripples.onLight} round={radius.inner} style={[styles.answer, short ? styles.answerShort : null]}>
       <Animated.View pointerEvents="none" style={[styles.answerFill, { backgroundColor: danger ? colors.red : colors.act }, fill]} />
-      <View style={[styles.answerIcon, short ? styles.answerIconShort : null, danger ? styles.answerIconDanger : null, on ? styles.answerIconOn : null]}><Line name={icon} size={20} color={danger ? tones.red.fg : colors.ink} /></View>
-      <Text variant="section" color={ink} style={styles.answerText}>{title}</Text>
-      {sub ? <Text variant="small" color={on ? ink : colors.soft} style={styles.answerSub}>{sub}</Text> : null}
+      <View style={[styles.answerIcon, short ? styles.answerIconShort : null, danger ? styles.answerIconDanger : null, on ? styles.answerIconOn : null]}><Icon name={icon} color={danger ? tones.red.fg : colors.ink} /></View>
+      <Text variant="heading" color={ink} style={styles.flex}>{title}</Text>
+      {sub ? <Text variant="small" color={on ? ink : colors.soft}>{sub}</Text> : null}
     </Press>
   );
 }
@@ -200,7 +200,7 @@ function Pick({ label, on, onPress }: { label: string; on: boolean; onPress: () 
     <Press accessibilityRole="radio" aria-checked={on} onPress={onPress} ripple={ripples.onLight} round={radius.inner} shrink={0.985}>
       <Animated.View style={[styles.pick, cell]}>
         <Text variant="strong" style={styles.flex}>{label}</Text>
-        <Animated.View style={[styles.mark, mark]}>{on ? <Line name="check" size={15} color={colors.onAct} width={2.4} /> : null}</Animated.View>
+        <Animated.View style={[styles.mark, mark]}>{on ? <Icon name="check" size={16} color={colors.onAct} /> : null}</Animated.View>
       </Animated.View>
     </Press>
   );
@@ -239,7 +239,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 export function Keypad({ onKey, onDelete, onFinger, disabled }: { onKey: (digit: string) => void; onDelete: () => void; onFinger?: () => void; disabled?: boolean }) {
   const key = (k: string) => (
     <Press key={k} accessibilityRole="button" accessibilityLabel={k} disabled={disabled} onPress={() => onKey(k)} shrink={0.96} ripple={ripples.onLight} round={radius.inner} style={[styles.key, styles.keyFace, disabled ? styles.dim : null]}>
-      <Text variant="number" style={styles.keyText}>{k}</Text>
+      <Text variant="title">{k}</Text>
     </Press>
   );
   return (
@@ -247,14 +247,14 @@ export function Keypad({ onKey, onDelete, onFinger, disabled }: { onKey: (digit:
       {KEYS.map(key)}
       {onFinger ? (
         <Press accessibilityRole="button" accessibilityLabel="Use fingerprint or face" onPress={onFinger} style={styles.key}>
-          <Line name="finger" size={29} color={colors.ink} width={1.5} />
+          <Icon name="finger" size={32} />
         </Press>
       ) : (
         <View style={styles.key} />
       )}
       {key('0')}
       <Press accessibilityRole="button" accessibilityLabel="Delete" onPress={onDelete} style={styles.key}>
-        <Line name="del" size={25} color={colors.ink} width={1.5} />
+        <Icon name="del" />
       </Press>
     </View>
   );
@@ -265,41 +265,41 @@ const noWebOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknow
 
 const SEGMENT_PAD = 5;
 
+/** Typed text stands in the middle of its field by itself. A line height would move it on some phones. */
+const { lineHeight: _line, ...typed } = { ...type.body, fontFamily: type.strong.fontFamily };
+const { lineHeight: _bigLine, ...typedBig } = type.reading;
+
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
   dim: { opacity: 0.5 },
-  label: { fontFamily: fonts.medium, paddingHorizontal: 3, paddingBottom: 6 },
-  error: { paddingHorizontal: 3, paddingTop: 5 },
+  label: { paddingBottom: 6 },
+  error: { paddingTop: 6 },
   box: { minHeight: 54, borderRadius: radius.field, borderWidth: 1, borderColor: colors.field, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center' },
   boxSearch: { borderRadius: 28 },
-  glass: { marginLeft: 18 },
-  input: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: 15, paddingVertical: 0, fontFamily: fonts.medium, fontSize: 16.5, color: colors.ink },
-  inputSearch: { paddingLeft: 11 },
+  glass: { marginLeft: 17 },
+  input: { flex: 1, minWidth: 0, minHeight: 52, paddingHorizontal: 15, paddingVertical: 0, ...typed, color: colors.ink },
+  inputSearch: { paddingLeft: 10 },
   eye: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  big: { height: 92, width: '100%', borderWidth: 1, borderColor: colors.field, borderRadius: radius.inner, backgroundColor: colors.white, textAlign: 'center', fontFamily: fonts.head, fontSize: 48, letterSpacing: -2, color: colors.ink, padding: 0 },
+  big: { height: 92, width: '100%', borderWidth: 1, borderColor: colors.field, borderRadius: radius.inner, backgroundColor: colors.white, textAlign: 'center', ...typedBig, color: colors.ink, padding: 0 },
   segments: { flexDirection: 'row', padding: SEGMENT_PAD, borderRadius: 28, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
   segment: { flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  segmentText: { fontFamily: fonts.semi, fontSize: 14.5, lineHeight: 18 },
   divider: { position: 'absolute', left: 0, top: 13, bottom: 13, width: 1, backgroundColor: colors.field },
   thumb: { position: 'absolute', left: SEGMENT_PAD, top: SEGMENT_PAD, bottom: SEGMENT_PAD, borderRadius: 24, backgroundColor: colors.act },
   toggle: { width: TRACK, height: KNOB + 10, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
-  toggleWord: { position: 'absolute', fontFamily: fonts.semi, fontSize: 11.5, lineHeight: 15 },
+  toggleWord: { position: 'absolute' },
   wordLeft: { left: 10 },
   wordRight: { right: 9 },
   knob: { position: 'absolute', left: 3.5, width: KNOB, height: KNOB, borderRadius: KNOB / 2 },
-  answers: { gap: 4, padding: 6, borderRadius: radius.card, backgroundColor: colors.card },
-  answer: { minHeight: 62, borderRadius: radius.inner, paddingLeft: 9, paddingRight: 18, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inner },
-  answerShort: { minHeight: 52, paddingVertical: 5, paddingLeft: 7 },
+  answers: { gap: 4, padding: space.card, borderRadius: radius.card, backgroundColor: colors.card },
+  answer: { minHeight: 62, borderRadius: radius.inner, paddingHorizontal: space.inset, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.inner },
+  answerShort: { minHeight: 52, paddingVertical: 6 },
   answerFill: { ...StyleSheet.absoluteFill, borderRadius: radius.inner },
   answerIcon: { width: 44, height: 44, borderRadius: radius.tile, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.tile },
   answerIconShort: { width: 40, height: 40, borderRadius: 13 },
   answerIconDanger: { backgroundColor: tones.red.bg },
   answerIconOn: { backgroundColor: colors.white },
-  answerText: { flex: 1, minWidth: 0, fontSize: 17.5, lineHeight: 23 },
-  answerSub: { fontSize: 15, lineHeight: 20 },
   picks: { gap: 4 },
-  pick: { minHeight: 56, borderRadius: radius.inner, borderWidth: 1.5, paddingLeft: 15, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pick: { minHeight: 56, borderRadius: radius.inner, borderWidth: 1.5, paddingHorizontal: space.inset - 1.5, flexDirection: 'row', alignItems: 'center', gap: 12 },
   mark: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 18, paddingVertical: 12 },
   dot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.field },
@@ -308,5 +308,4 @@ const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, width: 318, maxWidth: '100%', alignSelf: 'center' },
   key: { width: 100, height: 64, borderRadius: radius.inner, alignItems: 'center', justifyContent: 'center' },
   keyFace: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  keyText: { fontSize: 25, lineHeight: 31, letterSpacing: 0 },
 });

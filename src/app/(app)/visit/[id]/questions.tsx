@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { AnswerButton, Answers } from '../../../../components/form';
-import type { IconName, LineName } from '../../../../components/Icon';
+import type { IconName } from '../../../../components/Icon';
 import { Rise } from '../../../../components/Motion';
 import { PlayButton, Talk } from '../../../../components/PlayButton';
 import { goBack, Header, Screen, Tile } from '../../../../components/ui';
@@ -15,7 +15,7 @@ import { useApp } from '../../../../store';
 const icons: Record<RiskQuestion, IconName> = {
   highBloodPressure: 'cuff', diabetes: 'drop', familyKidneyDisease: 'family', ownKidneyProblem: 'kidney', heartDiseaseOrStroke: 'heart',
 };
-const marks: Record<Answer, LineName> = { yes: 'check', no: 'close', unsure: 'ask' };
+const marks: Record<Answer, IconName> = { yes: 'check', no: 'close', unsure: 'help' };
 const last = RISK_QUESTIONS.length - 1;
 
 export default withVisit(function Questions({ visit, person }) {
@@ -44,12 +44,12 @@ export default withVisit(function Questions({ visit, person }) {
       <VisitTop person={person} stage="Questions" share={(i + 1) / RISK_QUESTIONS.length} />
       <Rise key={q} from="right" style={styles.question}>
         {/* On a small phone the picture makes room, so the Hausa voice can be reached without scrolling. */}
-        {short ? null : <Tile icon={icons[q]} size={56} />}
-        <View style={styles.words}><Talk id={q} size={short ? 22 : 28} /></View>
+        {short ? null : <Tile icon={icons[q]} big />}
+        <Talk id={q} size={short ? 'talk' : 'title'} />
         <PlayButton ids={[q]} />
       </Rise>
     </Screen>
   );
 });
 
-const styles = StyleSheet.create({ question: { gap: 18, paddingTop: 12 }, words: { paddingHorizontal: 2 } });
+const styles = StyleSheet.create({ question: { gap: 16, paddingTop: 12 } });

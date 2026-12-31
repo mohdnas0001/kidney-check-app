@@ -48,7 +48,7 @@ export default withVisit(function Consent({ visit, person }) {
       <PlayButton ids={['consentIntro', 'consentTest', 'consentContact', 'consentShare']} title={lang === 'ha' ? 'Play all in Hausa' : 'Play all in English'} />
       <Card title="Three separate answers">
         {asks.map(({ key, icon, phrase }) => (
-          <Cell key={key} pad={10} style={styles.ask}>
+          <Cell key={key} style={styles.ask}>
             <View style={styles.head}>
               <Tile icon={icon} />
               <View style={styles.words}>
@@ -68,7 +68,7 @@ export default withVisit(function Consent({ visit, person }) {
 });
 
 const styles = StyleSheet.create({
-  ask: { gap: 11 },
+  ask: { gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   words: { flex: 1, minWidth: 0, gap: 2 },
 });

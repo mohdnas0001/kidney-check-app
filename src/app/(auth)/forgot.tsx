@@ -38,7 +38,7 @@ export default function Forgot() {
       >
         <Header title="Reset your password" back="/sign-in" />
         <Hint>Enter your phone number. If it has an account, we send a code to it.</Hint>
-        <Card pad={12}><Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" autoComplete="tel" placeholder="0803 000 0000" autoFocus /></Card>
+        <Card whole><Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" autoComplete="tel" placeholder="0803 000 0000" autoFocus /></Card>
         {error ? <Note tone="red">{error}</Note> : null}
       </Screen>
     );
@@ -55,7 +55,7 @@ export default function Forgot() {
     <Screen footer={<Button title="Save new password" busy={busy} disabled={code.length < CODE_LENGTH || password.length < MIN_PASSWORD} onPress={save} />}>
       <Header title="Choose a new password" onBack={() => setRequest(null)} />
       <Hint>{`Enter the code we sent to ${request.sentTo}.`}</Hint>
-      <Card pad={14}>
+      <Card whole>
         <View style={styles.form}>
           <CodeInput value={code} onChange={setCode} error={!!error} />
           <Field label="New password" value={password} onChangeText={setPassword} secret autoCapitalize="none" autoComplete="new-password" placeholder={`At least ${MIN_PASSWORD} characters`} />

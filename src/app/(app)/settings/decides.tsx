@@ -15,7 +15,7 @@ const parts: { title: string; lines: Line[] }[] = [
     title: 'Who it is for',
     lines: [
       { icon: 'person', title: `Adults of ${adultAge} and older`, sub: 'Not for children and not in pregnancy' },
-      { icon: 'shield', title: 'Used by trained health workers', sub: 'Not for people to test themselves' },
+      { icon: 'worker', title: 'Used by trained health workers', sub: 'Not for people to test themselves' },
     ],
   },
   {

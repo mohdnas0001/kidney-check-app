@@ -35,7 +35,7 @@ export default function ChangePin() {
         <PinSetup onDone={async (next) => { await createPin(next); goBack('/settings'); }} />
       ) : (
         <>
-          <Text variant="section" center>Enter your current PIN</Text>
+          <Text variant="heading" center>Enter your current PIN</Text>
           <PinDots filled={pin.length} error={wrong} />
           <Keypad onKey={(d) => void press(d)} onDelete={() => setPin(pin.slice(0, -1))} />
           {wrong ? <Note tone="red">That PIN is not right. Try again.</Note> : null}

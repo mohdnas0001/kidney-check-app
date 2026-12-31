@@ -54,19 +54,19 @@ export default function RecordContact() {
       <Who person={person} />
       <Hint>Ask for the card number first. Do not say what the visit is about until you know who is speaking.</Hint>
       <PlayButton ids={['callOpening', 'callMissed']} title="Play what to say" />
-      <Card pad={6}>
+      <Card>
         <Segmented label="Type of contact" options={[{ value: 'call', label: 'Call' }, { value: 'visit', label: 'Home visit' }]} value={type} onChange={(t) => { setType(t); setResult(null); }} />
       </Card>
       <Card title="What happened?"><PickList options={results[type]} value={result} onChange={setResult} /></Card>
       {result === 'willCome' ? (
-        <Card title={`New date: ${longDate(day)}`} pad={10}>
+        <Card title={`New date: ${longDate(day)}`} whole>
           <View style={styles.days}>
             {days.map((d) => <Chip key={d} tone={d === day ? 'main' : 'grey'} label={longDate(d)} onPress={() => setDay(d)}>{`${weekday(d).slice(0, 3)} ${new Date(d).getDate()}`}</Chip>)}
           </View>
         </Card>
       ) : null}
       {result === 'refused' ? <Note tone="amber">The app stops following up. The person can come back at any time.</Note> : null}
-      <Card title="Notes" pad={10}><Field label="Only what helps the next visit" value={note} onChangeText={setNote} placeholder="Needs help with transport" /></Card>
+      <Card title="Notes" whole><Field label="Only what helps the next visit" value={note} onChangeText={setNote} placeholder="Needs help with transport" /></Card>
     </Screen>
   );
 }

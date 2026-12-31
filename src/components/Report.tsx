@@ -1,28 +1,26 @@
 import { StyleSheet, View } from 'react-native';
-import { fonts, radius, tones, type Report as Tone } from '../theme';
-import { Line, type LineName } from './Icon';
+import { radius, space, tones, type Report as Tone } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { Text } from './ui';
 
-const signs: Record<Tone, LineName> = { green: 'check', amber: 'mark', red: 'mark' };
+const signs: Record<Tone, IconName> = { green: 'check', amber: 'alert', red: 'alert' };
 
 /** The answer of the screen. The sign and the words say the same as the colour, so nobody needs to see the colour. */
-export function Report({ title, sub, tone = 'green', mark }: { title: string; sub: string; tone?: Tone; mark?: LineName }) {
+export function Report({ title, sub, tone = 'green', mark }: { title: string; sub: string; tone?: Tone; mark?: IconName }) {
   const t = tones[tone];
   return (
     <View style={[styles.panel, { backgroundColor: t.bg }]}>
       <View style={styles.words}>
-        <Text color={t.fg} style={styles.title}>{title}</Text>
-        <Text color={t.fg} style={styles.sub}>{sub}</Text>
+        <Text variant="title" color={t.fg}>{title}</Text>
+        <Text variant="label" color={t.fg}>{sub}</Text>
       </View>
-      <View style={[styles.sign, { backgroundColor: t.fg }]}><Line name={mark ?? signs[tone]} size={20} color="#FFFFFF" width={2.2} /></View>
+      <View style={[styles.sign, { backgroundColor: t.fg }]}><Icon name={mark ?? signs[tone]} color="#FFFFFF" /></View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: radius.card, paddingLeft: 18, paddingRight: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+  panel: { borderRadius: radius.card, padding: space.card + space.inset, flexDirection: 'row', alignItems: 'center', gap: 12 },
   words: { flex: 1, minWidth: 0, gap: 4 },
-  title: { fontFamily: fonts.head, fontSize: 25, lineHeight: 30, letterSpacing: -0.8 },
-  sub: { fontSize: 14.5, lineHeight: 20 },
-  sign: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  sign: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

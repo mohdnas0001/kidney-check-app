@@ -1,94 +1,99 @@
-import Svg, { Path } from 'react-native-svg';
+import Alert from '@hugeicons/core-free-icons/Alert02Icon';
+import AlertCircle from '@hugeicons/core-free-icons/AlertCircleIcon';
+import Analytics from '@hugeicons/core-free-icons/Analytics01Icon';
+import ArrowDown from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import ArrowLeft from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import ArrowLeftLong from '@hugeicons/core-free-icons/ArrowLeft02Icon';
+import ArrowRight from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import ArrowRightLong from '@hugeicons/core-free-icons/ArrowRight02Icon';
+import Battery from '@hugeicons/core-free-icons/BatteryFullIcon';
+import Bus from '@hugeicons/core-free-icons/Bus01Icon';
+import Calendar from '@hugeicons/core-free-icons/Calendar03Icon';
+import CalendarBack from '@hugeicons/core-free-icons/CalendarCheckIn01Icon';
+import Call from '@hugeicons/core-free-icons/Call02Icon';
+import Cancel from '@hugeicons/core-free-icons/Cancel01Icon';
+import Cardiogram from '@hugeicons/core-free-icons/Cardiogram01Icon';
+import CheckList from '@hugeicons/core-free-icons/CheckListIcon';
+import CheckCircle from '@hugeicons/core-free-icons/CheckmarkCircle02Icon';
+import Clock from '@hugeicons/core-free-icons/Clock01Icon';
+import Cloud from '@hugeicons/core-free-icons/CloudUploadIcon';
+import Bin from '@hugeicons/core-free-icons/Delete02Icon';
+import Droplet from '@hugeicons/core-free-icons/DropletIcon';
+import Fingerprint from '@hugeicons/core-free-icons/FingerPrintIcon';
+import Globe from '@hugeicons/core-free-icons/Globe02Icon';
+import HeartPulse from '@hugeicons/core-free-icons/HeartPulseIcon';
+import Help from '@hugeicons/core-free-icons/HelpCircleIcon';
+import Home from '@hugeicons/core-free-icons/Home03Icon';
+import Hospital from '@hugeicons/core-free-icons/Hospital02Icon';
+import IdentityCard from '@hugeicons/core-free-icons/IdentityCardIcon';
+import Information from '@hugeicons/core-free-icons/InformationCircleIcon';
+import Kidneys from '@hugeicons/core-free-icons/KidneysIcon';
+import Labs from '@hugeicons/core-free-icons/LabsIcon';
+import Location from '@hugeicons/core-free-icons/Location01Icon';
+import Lungs from '@hugeicons/core-free-icons/LungsIcon';
+import Message from '@hugeicons/core-free-icons/Message01Icon';
+import Mic from '@hugeicons/core-free-icons/Mic01Icon';
+import Money from '@hugeicons/core-free-icons/Money03Icon';
+import Moon from '@hugeicons/core-free-icons/Moon02Icon';
+import Mosque from '@hugeicons/core-free-icons/Mosque01Icon';
+import Notification from '@hugeicons/core-free-icons/Notification01Icon';
+import Play from '@hugeicons/core-free-icons/PlayIcon';
+import Plus from '@hugeicons/core-free-icons/PlusSignIcon';
+import QrCodeScan from '@hugeicons/core-free-icons/QrCodeScanIcon';
+import Lock from '@hugeicons/core-free-icons/LockPasswordIcon';
+import Refresh from '@hugeicons/core-free-icons/Refresh03Icon';
+import Dizzy from '@hugeicons/core-free-icons/SadDizzyIcon';
+import Search from '@hugeicons/core-free-icons/Search01Icon';
+import Security from '@hugeicons/core-free-icons/SecurityCheckIcon';
+import Settings from '@hugeicons/core-free-icons/Settings01Icon';
+import SmartPhone from '@hugeicons/core-free-icons/SmartPhone01Icon';
+import Stethoscope from '@hugeicons/core-free-icons/Stethoscope02Icon';
+import Stop from '@hugeicons/core-free-icons/StopIcon';
+import Store from '@hugeicons/core-free-icons/Store01Icon';
+import Thermometer from '@hugeicons/core-free-icons/TemperatureIcon';
+import TestTube from '@hugeicons/core-free-icons/TestTube02Icon';
+import Tick from '@hugeicons/core-free-icons/Tick02Icon';
+import User from '@hugeicons/core-free-icons/UserIcon';
+import UserAdd from '@hugeicons/core-free-icons/UserAdd01Icon';
+import UserGroup from '@hugeicons/core-free-icons/UserGroupIcon';
+import UserMultiple from '@hugeicons/core-free-icons/UserMultiple02Icon';
+import UserShield from '@hugeicons/core-free-icons/UserShield01Icon';
+import View from '@hugeicons/core-free-icons/ViewIcon';
+import ViewOff from '@hugeicons/core-free-icons/ViewOffSlashIcon';
+import VolumeHigh from '@hugeicons/core-free-icons/VolumeHighIcon';
+import WifiOff from '@hugeicons/core-free-icons/WifiOff01Icon';
+import { createElement, type ComponentType } from 'react';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../theme';
 
-/** Every icon is one thin line on a grid of 24, so the whole app looks drawn by one hand. */
-const LINES = {
-  back: 'M15 5l-7 7 7 7',
-  go: 'M9 5l7 7-7 7',
-  queue: 'M9 6.5h11 M9 12h11 M9 17.5h11 M4.5 6.5v.01 M4.5 12v.01 M4.5 17.5v.01',
-  follow: 'M4 12a8 8 0 1 0 2.5-5.8 M4 4v4h4 M12 8v4.5l3 1.5',
-  day: 'M5 20v-7 M12 20V4 M19 20v-10',
-  scan: 'M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M7 12h10',
-  gear: 'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4',
-  play: 'M8 5l11 7-11 7z',
-  stop: 'M7 7h10v10H7z',
-  check: 'M5 12.5l4.5 4.5L19 7',
-  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16 16l4 4',
-  call: 'M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',
-  del: 'M9 6h11v12H9l-6-6z M12 10l4 4 M16 10l-4 4',
-  close: 'M6 6l12 12 M18 6L6 18',
-  bell: 'M12 4a5.5 5.5 0 0 0-5.5 5.5V13L5 16.5h14L17.5 13V9.5A5.5 5.5 0 0 0 12 4z M10 19.5c1 1 3 1 4 0',
-  mic: 'M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v3',
-  bin: 'M5 7h14 M9 7V4.5h6V7 M7 7l1 13h8l1-13',
-  finger: 'M7 18c-1-2-1.5-4-1.5-6.5a6.5 6.5 0 0 1 13 0c0 2.5 0 4-.5 6 M9 12a3 3 0 0 1 6 0c0 3 0 5-1 7.5 M12 12c0 3-.2 5-1 7.5',
-  eye: 'M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
-  sync: 'M5 12a7 7 0 0 1 12-5l2 2 M19 5v4h-4 M19 12a7 7 0 0 1-12 5l-2-2 M5 19v-4h4',
-  plus: 'M12 5v14 M5 12h14',
-  arrow: 'M5 12h14 M13 6l6 6-6 6',
-  home: 'M4 11l8-7 8 7v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M10 20v-5h4v5',
-  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 20c.6-3.7 3.2-5.5 7-5.5s6.4 1.8 7 5.5',
-  ask: 'M9 9.3a3 3 0 1 1 4.4 2.7c-1 .6-1.4 1.2-1.4 2.4 M12 18v.01',
-  clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 8v4.5l3 1.5',
-  info: 'M12 11.5V17 M12 7.5v.01',
-  mark: 'M12 6.5V13 M12 17v.01',
-  down: 'M5 9l7 7 7-7',
-  volume: 'M4 10v4h3.5L12 18V6L7.5 10z M15.5 9a4 4 0 0 1 0 6 M18 6.5a8 8 0 0 1 0 11',
-  rules: 'M6 4.5A1.5 1.5 0 0 1 7.5 3H14l4.5 4.5v12A1.5 1.5 0 0 1 17 21H7.5A1.5 1.5 0 0 1 6 19.5z M14 3v4.5h4.5 M9 12.5h6.5 M9 16h4.5',
+/** All icons come from Hugeicons (free set, MIT licence). Add one here and use its short name on the screens. */
+const ICONS = {
+  // Moving around
+  back: ArrowLeft, go: ArrowRight, down: ArrowDown, arrow: ArrowRightLong, del: ArrowLeftLong, close: Cancel,
+  queue: UserMultiple, follow: CalendarBack, chart: Analytics, scan: QrCodeScan, bell: Notification, gear: Settings,
+  // Doing something
+  check: Tick, plus: Plus, search: Search, call: Call, play: Play, stop: Stop, mic: Mic, bin: Bin, sync: Refresh, eye: View, eyeOff: ViewOff, finger: Fingerprint,
+  // Telling something
+  info: Information, help: Help, alert: Alert, alertCircle: AlertCircle, checkCircle: CheckCircle, rules: CheckList, shield: Security, clock: Clock, calendar: Calendar, message: Message, sound: VolumeHigh, lock: Lock, offline: WifiOff,
+  // Health
+  cuff: Cardiogram, cup: Labs, kit: TestTube, drop: Droplet, kidney: Kidneys, heart: HeartPulse, lungs: Lungs, fever: Thermometer, dizzy: Dizzy, hospital: Hospital,
+  // People, places and things
+  person: User, personAdd: UserAdd, worker: Stethoscope, supervisor: UserShield, family: UserGroup, home: Home, mosque: Mosque, market: Store, pin: Location, bus: Bus, money: Money, card: IdentityCard, phone: SmartPhone, battery: Battery, cloud: Cloud, globe: Globe, moon: Moon,
 } as const;
-export type LineName = keyof typeof LINES;
+export type IconName = keyof typeof ICONS;
 
-/** Things from the work of a health worker. */
-const OBJECTS = {
-  cuff: 'M3 8a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M5.6 12h1.8l1.5-3 2 5.6 1.3-2.6h1.6 M16.5 14.5h1.2a2 2 0 0 0 2-2V11 M19.7 5.4a2.1 2.8 0 1 0 0 5.6 2.1 2.8 0 0 0 0-5.6z',
-  cup: 'M5 4h14v3.6H5z M6.4 7.6l1 11.1a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l1-11.1 M6.9 13h10.2',
-  card: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M6.5 9h4.2v4.2H6.5z M14 9.8h3.8 M14 13h3.8 M6.5 16h11.3',
-  phone: 'M7 4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z M11 18h2',
-  battery: 'M3 9a2 2 0 0 1 2-2h11.5a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M21.2 10.6v2.8 M6.5 10.5v3 M9.7 10.5v3 M12.9 10.5v3',
-  calendar: 'M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 10.5h16 M8.5 3.5V7.5 M15.5 3.5V7.5',
-  clock: 'M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z M12 7.8v4.6l3 1.7',
-  bell: 'M12 4a5.5 5.5 0 0 0-5.5 5.5V13L5 16.5h14L17.5 13V9.5A5.5 5.5 0 0 0 12 4z M10 19.5c1 1 3 1 4 0',
-  shield: 'M12 3l7.5 2.7v5.6c0 4.4-3 7.6-7.5 9.7-4.5-2.1-7.5-5.3-7.5-9.7V5.7z M9 11.8l2.2 2.2 4-4.2',
-  drop: 'M12 3.3c3.5 4.3 6.2 7.4 6.2 10.9a6.2 6.2 0 0 1-12.4 0c0-3.5 2.7-6.6 6.2-10.9z M9 14.4a3 3 0 0 0 2.6 2.9',
-  kidney: 'M9.8 5.2C6.3 3.4 3 6.2 3 11.1s2.5 8.2 5.2 7.5c2.4-.6 2.1-3 1.1-4.7-.7-1.2-.4-2.2.6-3.3 1.4-1.5 1.6-4.4-.1-5.4z M14.2 5.2c3.5-1.8 6.8 1 6.8 5.9s-2.5 8.2-5.2 7.5c-2.4-.6-2.1-3-1.1-4.7.7-1.2.4-2.2-.6-3.3-1.4-1.5-1.6-4.4.1-5.4z M12 12v8.5',
-  heart: 'M12 20C6.4 16 3.8 12.7 3.8 9.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 8.2 1.8C20.2 12.7 17.6 16 12 20z',
-  family: 'M9 4.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z M3.2 19.2c.4-3.2 2.4-5 5.8-5s5.4 1.8 5.8 5 M16.3 7.4a2.5 2.5 0 1 1 0 5 M17.4 14.6c2 .4 3.1 1.9 3.4 4.1',
-  hospital: 'M5 20.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14.5 M3.2 20.5h17.6 M12 7.3v5.4 M9.3 10h5.4 M10 20.5v-4h4v4',
-  home: 'M4 11l8-7 8 7v7.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M10 20.5v-5.5h4v5.5',
-  bus: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9.8H4z M4 11.3h16 M12 5v6.3 M7.7 15.1a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z M16.3 15.1a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z',
-  kit: 'M8 4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5z M10.6 6.4h2.8v6h-2.8z M10.6 9.4h2.8 M12 15.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z',
-  fever: 'M10 5a2 2 0 0 1 4 0v8.4a4 4 0 1 1-4 0z M12 9v7.5 M17 6h2.6 M17 9.3h1.6',
-  cloud: 'M7.4 18.5a4.6 4.6 0 0 1-.4-9.1A5.6 5.6 0 0 1 17.9 11a3.8 3.8 0 0 1-.5 7.5z M12 16v-4.6 M10 13.2l2-2 2 2',
-  globe: 'M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z M4 12h16 M12 3.8c-4.4 4.7-4.4 11.7 0 16.4 M12 3.8c4.4 4.7 4.4 11.7 0 16.4',
-  pin: 'M12 21c-4.5-4.7-6.7-8.1-6.7-11.2a6.7 6.7 0 0 1 13.4 0c0 3.1-2.2 6.5-6.7 11.2z M12 7.5a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z',
-  money: 'M3 8a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 8v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16z M12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z M6.3 12v.01 M17.7 12v.01',
-  mosque: 'M5 20.5V12h14v8.5 M3.2 20.5h17.6 M6 12c0-3.8 3.2-4.6 6-7.2 2.8 2.6 6 3.4 6 7.2 M10 20.5V17a2 2 0 0 1 4 0v3.5 M12 4.8V3',
-  market: 'M5 11.6v8.9h14v-8.9 M3.5 9L5.2 4.5h13.6L20.5 9 M3.5 9a2.1 2.1 0 0 0 4.25 0 2.1 2.1 0 0 0 4.25 0 2.1 2.1 0 0 0 4.25 0 2.1 2.1 0 0 0 4.25 0z M10 20.5v-5h4v5',
-  person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 20c.6-3.7 3.2-5.5 7-5.5s6.4 1.8 7 5.5',
-  help: 'M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z M9.7 10a2.4 2.4 0 1 1 3.5 2.1c-.8.5-1.2 1-1.2 1.9 M12 16.6v.01',
-  alert: 'M12 4l8.8 15.5H3.2z M12 10v4.6 M12 17v.01',
-  chart: 'M5 20v-6 M12 20V5 M19 20v-9.5',
-  mic: 'M12 3.5a3 3 0 0 0-3 3V11a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v3.5 M9 20.5h6',
-  message: 'M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z M7.5 9h9 M7.5 12.5h6',
-  moon: 'M19.8 14.4A8.2 8.2 0 1 1 9.6 4.2a6.6 6.6 0 0 0 10.2 10.2z',
-  lungs: 'M12 3.5v8.2 M12 11.7l-3 2.3 M12 11.7l3 2.3 M9 8.3C5.6 8.8 3.3 14 3.3 18c0 2 1.3 2.7 3.1 2.2C8.7 19.6 9 18.6 9 17z M15 8.3c3.4.5 5.7 5.7 5.7 9.7 0 2-1.3 2.7-3.1 2.2-2.3-.6-2.6-1.6-2.6-3.2z',
-  dizzy: 'M6.5 20.5v-3.3A7.3 7.3 0 1 1 19 11.2l1.3 2.8h-1.9v2.3a1.5 1.5 0 0 1-1.5 1.5h-2.7v2.7 M9.8 8.9a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.6 M12 14.8v.01',
-  rules: LINES.rules,
-} as const;
-export type IconName = keyof typeof OBJECTS;
+/** The only sizes in use, each with the width of its line in pixels. Small icons get a line that is a little finer. */
+const STROKE = { 14: 1.6, 16: 1.6, 20: 1.75, 24: 1.9, 32: 2.2, 40: 2.6 } as const;
+export type IconSize = keyof typeof STROKE;
 
-function Drawing({ d, size, color, width }: { d: string; size: number; color: string; width: number }) {
+const SHAPES = { path: Path, circle: Circle } as unknown as Record<string, ComponentType<Record<string, unknown>>>;
+
+export function Icon({ name, size = 24, color = colors.ink, solid }: { name: IconName; size?: IconSize; color?: string; /** Filled, for play and stop. */ solid?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d={d} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+      {ICONS[name].map(([shape, { key, ...rest }], i) =>
+        createElement(SHAPES[shape], { ...rest, key: key ?? i, stroke: color, strokeWidth: (STROKE[size] * 24) / size, ...(solid ? { fill: color } : null) }),
+      )}
     </Svg>
   );
 }
-
-export const Icon = ({ name, size = 24, color = colors.ink, width = 1.6 }: { name: IconName; size?: number; color?: string; width?: number }) => (
-  <Drawing d={OBJECTS[name]} size={size} color={color} width={width} />
-);
-
-/** Marks for buttons: arrows, a bell, a looking glass. */
-export const Line = ({ name, size = 22, color, width = 1.8 }: { name: LineName; size?: number; color: string; width?: number }) => (
-  <Drawing d={LINES[name]} size={size} color={color} width={width} />
-);

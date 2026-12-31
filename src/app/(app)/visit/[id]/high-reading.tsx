@@ -33,10 +33,10 @@ export default withVisit(function HighReading({ visit, person }) {
       <VisitTop person={person} stage="Tests" share={0.6} />
       <View style={styles.high}>
         <View style={styles.flex}>
-          <Text color={tones.red.fg}>First reading, very high</Text>
-          <Text variant="number" color={tones.red.fg} style={styles.big}>{first ? `${first.systolic}/${first.diastolic}` : ''}</Text>
+          <Text variant="label" color={tones.red.fg}>First reading, very high</Text>
+          <Text variant="reading" maxFontSizeMultiplier={1.1} color={tones.red.fg}>{first ? `${first.systolic}/${first.diastolic}` : ''}</Text>
         </View>
-        <Icon name="cuff" size={34} color={tones.red.fg} width={1.4} />
+        <Icon name="cuff" size={40} color={tones.red.fg} />
       </View>
       <View style={styles.ring}><RingTimer label="Rest again" icon="clock" endsAt={endsAt} length={lengths.rest} big doneText="Rested" /></View>
       <PlayButton ids={['restNow']} />
@@ -51,6 +51,5 @@ export default withVisit(function HighReading({ visit, person }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   high: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: tones.red.bg, borderRadius: radius.card, paddingHorizontal: 18, paddingVertical: 14 },
-  big: { fontSize: 42, lineHeight: 48, letterSpacing: -1.6 },
   ring: { flexDirection: 'row' },
 });

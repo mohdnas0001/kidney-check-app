@@ -40,7 +40,7 @@ export default withVisit(function BloodPressure({ visit, person }) {
     <Screen still={2} footer={<Button title={resting ? `Rest first, ${countdown((visit.restEndsAt ?? now) - now)} left` : button} kind={outcome === 'veryHigh' ? 'red' : 'main'} disabled={!possible || resting} onPress={save} />}>
       <Header title={wasVeryHigh ? 'Second reading' : second ? 'Measure again' : 'Blood pressure'} back="/queue" />
       <VisitTop person={person} stage="Tests" share={0.6} sub={resting ? 'Still resting' : 'Rested for 5 minutes'} />
-      <Card title="Reading" right={<Chip>mmHg</Chip>} pad={12}>
+      <Card title="Reading" right={<Chip>mmHg</Chip>} whole>
         <View style={styles.numbers}>
           <BigNumber label="Top number" value={top} onChange={setTop} />
           <BigNumber label="Bottom number" value={low} onChange={setLow} />
@@ -51,10 +51,10 @@ export default withVisit(function BloodPressure({ visit, person }) {
       {outcome === 'veryHigh' ? <Note tone="red">{wasVeryHigh ? 'Still very high after the rest. This person needs the hospital now.' : 'Very high. Rest for five more minutes and measure again.'}</Note> : null}
       {outcome === 'raised' ? <Note tone="amber">Raised. Book the clinic and a recheck on another day.</Note> : null}
       {outcome === 'normal' ? <Note tone="green">No blood pressure action needed today.</Note> : null}
-      <Card title="While you measure" pad={12}><SeatedChecks /></Card>
+      <Card title="While you measure" whole><SeatedChecks /></Card>
       <PlayButton ids={['stillForBp']} />
     </Screen>
   );
 });
 
-const styles = StyleSheet.create({ numbers: { flexDirection: 'row', gap: 12 }, scale: { paddingTop: 20, paddingBottom: 4, paddingHorizontal: 4 } });
+const styles = StyleSheet.create({ numbers: { flexDirection: 'row', gap: 12 }, scale: { paddingTop: 20 } });

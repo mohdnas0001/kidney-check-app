@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { AnswerButton, Answers } from '../../../../components/form';
-import { Icon, type IconName, type LineName } from '../../../../components/Icon';
+import { Icon, type IconName } from '../../../../components/Icon';
 import { PlayButton, Talk } from '../../../../components/PlayButton';
 import { Header, Note, Panel, Screen, Text } from '../../../../components/ui';
 import { VisitTop } from '../../../../components/VisitTop';
@@ -9,7 +9,7 @@ import { answerWords } from '../../../../i18n/phrases';
 import { useShort } from '../../../../hooks/useShort';
 import { replaceWith, toNextStep, withVisit } from '../../../../hooks/visitFlow';
 import { useApp } from '../../../../store';
-import { fonts, radius, tones } from '../../../../theme';
+import { radius, tones } from '../../../../theme';
 
 /** The three signs in the spoken question, as pictures. */
 const signs: { icon: IconName; label: string }[] = [
@@ -17,7 +17,7 @@ const signs: { icon: IconName; label: string }[] = [
   { icon: 'lungs', label: 'Struggling to breathe' },
   { icon: 'dizzy', label: 'Confused' },
 ];
-const marks: Record<Answer, LineName> = { yes: 'check', no: 'close', unsure: 'ask' };
+const marks: Record<Answer, IconName> = { yes: 'check', no: 'close', unsure: 'help' };
 
 export default withVisit(function Danger({ visit, person }) {
   const setDanger = useApp((s) => s.setDanger);
@@ -37,8 +37,8 @@ export default withVisit(function Danger({ visit, person }) {
     <View style={styles.signs}>
       {signs.map((s) => (
         <View key={s.label} style={styles.sign}>
-          <Icon name={s.icon} size={30} color={tones.red.fg} width={1.4} />
-          <Text maxFontSizeMultiplier={1.2} style={styles.word} color={tones.red.fg} center>{s.label}</Text>
+          <Icon name={s.icon} size={32} color={tones.red.fg} />
+          <Text variant="tiny" weight="semi" maxFontSizeMultiplier={1.2} color={tones.red.fg} center>{s.label}</Text>
         </View>
       ))}
     </View>
@@ -51,7 +51,7 @@ export default withVisit(function Danger({ visit, person }) {
       <VisitTop person={person} stage="Safety" />
       <Panel>
         {short ? null : pictures}
-        <Talk id="danger" size={short ? 20 : 24} />
+        <Talk id="danger" size={short ? 'talk' : 'title'} />
         <PlayButton ids={['danger']} />
         {short ? pictures : null}
       </Panel>
@@ -62,6 +62,5 @@ export default withVisit(function Danger({ visit, person }) {
 
 const styles = StyleSheet.create({
   signs: { flexDirection: 'row', gap: 8 },
-  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 7, borderRadius: radius.tile, paddingHorizontal: 6, paddingVertical: 13, backgroundColor: tones.red.bg },
-  word: { fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 16 },
+  sign: { flex: 1, minWidth: 0, alignItems: 'center', gap: 8, borderRadius: radius.tile, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: tones.red.bg },
 });

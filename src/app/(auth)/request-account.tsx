@@ -34,7 +34,7 @@ export default function RequestAccount() {
     >
       <Header title="Ask for an account" back="/sign-in" />
       <Hint>Only trained health workers can use this app, so a supervisor approves each person.</Hint>
-      <Card pad={12}>
+      <Card whole>
         <View style={styles.form}>
           <Field label="Your full name" value={name} onChangeText={setName} autoComplete="name" placeholder="Name and surname" />
           <Field label="Phone number" value={phone} onChangeText={setPhone} inputMode="tel" autoComplete="tel" placeholder="0803 000 0000" />

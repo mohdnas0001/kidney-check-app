@@ -1,40 +1,19 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
 import { Children, isValidElement, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text as RNText, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, ripples, space, tabular, tones, type Tone } from '../theme';
+import { colors, radius, ripples, space, tabular, tones, type Tone } from '../theme';
 import { Backdrop } from './Backdrop';
 import { SmallAction } from './Button';
-import { Icon, Line, type IconName, type LineName } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { Opening, Rise } from './Motion';
 import { Press } from './Press';
+import { IconText, Text } from './Text';
 
 export { Button } from './Button';
 export { Press } from './Press';
-
-type Variant = 'display' | 'title' | 'screen' | 'section' | 'strong' | 'body' | 'small' | 'number';
-
-const type: Record<Variant, TextStyle> = {
-  display: { fontFamily: fonts.head, fontSize: 34, lineHeight: 39, letterSpacing: -1.3 },
-  title: { fontFamily: fonts.head, fontSize: 30, lineHeight: 35, letterSpacing: -1.1 },
-  screen: { fontFamily: fonts.headBold, fontSize: 17.5, lineHeight: 23, letterSpacing: -0.3 },
-  section: { fontFamily: fonts.headBold, fontSize: 16, lineHeight: 21, letterSpacing: -0.2 },
-  strong: { fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 20, letterSpacing: -0.1 },
-  body: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22 },
-  small: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.soft },
-  number: { fontFamily: fonts.head, fontSize: 31, letterSpacing: -1, lineHeight: 37 },
-};
-
-export function Text({ variant = 'body', color, center, style, ...rest }: TextProps & { variant?: Variant; color?: string; center?: boolean }) {
-  return (
-    <RNText
-      maxFontSizeMultiplier={1.4}
-      {...rest}
-      style={[{ color: colors.ink }, type[variant], color ? { color } : null, center ? styles.center : null, style]}
-    />
-  );
-}
+export { IconText, Text } from './Text';
 
 /** Opens a screen without letting a double tap open it twice. */
 export const go = (href: string) => router.navigate(href as Href);
@@ -86,13 +65,13 @@ export function Screen({ children, footer, tabs, tone = 'light', still = 1 }: Sc
 }
 
 /** A plain white circle with one mark in it. */
-export function RoundButton({ icon, label, onPress, badge, size = 48 }: { icon: LineName; label: string; onPress: () => void; badge?: number; size?: number }) {
+export function RoundButton({ icon, label, onPress, badge, size = 48 }: { icon: IconName; label: string; onPress: () => void; badge?: number; size?: number }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge} new` : label} onPress={onPress} shrink={0.94} ripple={ripples.onLight} round={size / 2} style={[styles.round, { width: size, height: size }]}>
-      <View><Line name={icon} size={21} color={colors.ink} /></View>
+      <View><Icon name={icon} /></View>
       {badge ? (
         <View style={styles.badge}>
-          <RNText maxFontSizeMultiplier={1} style={styles.badgeText}>{badge > 9 ? '9+' : badge}</RNText>
+          <Text variant="tiny" weight="semi" maxFontSizeMultiplier={1} color={colors.onRed}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </Press>
@@ -114,7 +93,7 @@ export function Header({ title, second, back, onBack, right }: HeaderProps) {
     return (
       <View style={styles.header}>
         <RoundButton icon="back" label="Back" onPress={onBack ?? (() => goBack(back ?? '/queue'))} />
-        <Text accessibilityRole="header" variant="screen" center style={styles.flex}>{title}</Text>
+        <Text accessibilityRole="header" variant="heading" center style={styles.flex}>{title}</Text>
         {right ?? <View style={styles.balance} />}
       </View>
     );
@@ -123,21 +102,21 @@ export function Header({ title, second, back, onBack, right }: HeaderProps) {
 }
 
 /** One white cell. Rows are cells too. */
-export function Cell({ children, pad = 14, style }: { children: ReactNode; pad?: number; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.cell, { padding: pad }, style]}>{children}</View>;
+export function Cell({ children, tight, style }: { children: ReactNode; /** For choices that bring their own frame. */ tight?: boolean; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.cell, tight ? styles.tight : null, style]}>{children}</View>;
 }
 
-/** A quiet grey frame that holds white cells. With `pad` everything goes into one cell. */
-export function Card({ title, right, children, pad }: { title?: string; right?: ReactNode; children: ReactNode; pad?: number }) {
+/** A quiet grey frame that holds white cells. With `whole` everything goes into one cell. */
+export function Card({ title, right, children, whole }: { title?: string; right?: ReactNode; children: ReactNode; whole?: boolean }) {
   return (
     <View style={styles.card}>
       {title ? (
         <View style={styles.cardHead}>
-          <Text accessibilityRole="header" variant="section" style={styles.flex}>{title}</Text>
+          <Text accessibilityRole="header" variant="heading" style={styles.flex}>{title}</Text>
           {right}
         </View>
       ) : null}
-      {pad === undefined ? <View style={styles.cells}>{children}</View> : <Cell pad={pad}>{children}</Cell>}
+      {whole ? <Cell>{children}</Cell> : <View style={styles.cells}>{children}</View>}
     </View>
   );
 }
@@ -147,11 +126,11 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, style]}>{children}</View>;
 }
 
-/** A thing: a line icon on a soft square. People are circles, so the two are never mixed up. */
-export function Tile({ icon, size = 44, tone }: { icon: IconName; size?: number; tone?: Tone }) {
+/** A thing: an icon on a soft square. People are circles, so the two are never mixed up. */
+export function Tile({ icon, big, tone }: { icon: IconName; big?: boolean; tone?: Tone }) {
   return (
-    <View style={[styles.tile, { width: size, height: size, borderRadius: Math.min(size * 0.32, 18) }, tone ? { backgroundColor: tones[tone].bg } : null]}>
-      <Icon name={icon} size={Math.round(size * 0.5)} color={tone ? tones[tone].fg : colors.ink} width={size > 50 ? 1.4 : 1.6} />
+    <View style={[styles.tile, big ? styles.tileBig : null, tone ? { backgroundColor: tones[tone].bg } : null]}>
+      <Icon name={icon} size={big ? 32 : 24} color={tone ? tones[tone].fg : colors.ink} />
     </View>
   );
 }
@@ -159,10 +138,10 @@ export function Tile({ icon, size = 44, tone }: { icon: IconName; size?: number;
 export const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 
 /** A person: the first letters of the name on plain grey. */
-export function Avatar({ name, size = 44, dark }: { name: string; size?: number; /** For the one person who is next. */ dark?: boolean }) {
+export function Avatar({ name, big }: { name: string; big?: boolean }) {
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }, dark ? styles.avatarDark : null]}>
-      <RNText maxFontSizeMultiplier={1.1} style={{ fontFamily: fonts.headBold, fontSize: Math.round(size * 0.33), letterSpacing: 0.2, color: dark ? colors.onAct : colors.ink }}>{initials(name)}</RNText>
+    <View style={[styles.avatar, big ? styles.avatarBig : null]}>
+      <Text variant={big ? 'heading' : 'label'} weight="semi" maxFontSizeMultiplier={1.1}>{initials(name)}</Text>
     </View>
   );
 }
@@ -170,7 +149,7 @@ export function Avatar({ name, size = 44, dark }: { name: string; size?: number;
 export function Chip({ children, tone = 'grey', onPress, label }: { children: string | number; tone?: Tone; onPress?: () => void; label?: string }) {
   const t = tones[tone];
   if (onPress && tone === 'main') return <SmallAction title={String(children)} label={label} onPress={onPress} />;
-  const text = <RNText maxFontSizeMultiplier={1.2} numberOfLines={1} style={[styles.chipText, { color: t.fg }]}>{children}</RNText>;
+  const text = <Text variant="label" weight="semi" maxFontSizeMultiplier={1.2} numberOfLines={1} color={t.fg} style={tabular}>{children}</Text>;
   if (!onPress) return <View style={[styles.chip, { backgroundColor: t.bg }]}>{text}</View>;
   return (
     <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} shrink={0.96} style={[styles.chip, styles.chipButton, { backgroundColor: t.bg }]}>
@@ -202,8 +181,8 @@ export function Row({ icon, left, title, sub, below, right, onPress, danger, lab
         {sub ? <Text variant="small">{sub}</Text> : null}
         {below}
       </View>
-      {typeof right === 'string' ? <Text variant="small" style={styles.rowValue}>{right}</Text> : right}
-      {right === undefined && onPress ? <View><Line name="go" size={18} color={colors.faint} width={1.8} /></View> : null}
+      {typeof right === 'string' ? <Text variant="label" weight="semi" style={styles.rowValue}>{right}</Text> : right}
+      {right === undefined && onPress ? <View style={styles.end}><Icon name="go" size={20} color={colors.soft} /></View> : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{inner}</View>;
@@ -230,8 +209,8 @@ export function Stat({ value, label, icon, tone = 'grey', on, onPress, hint }: S
   const inner = (
     <>
       <View style={styles.statTop}>
-        <Text variant="number" color={ink}>{value}</Text>
-        {icon ? <View><Icon name={icon} size={20} color={on ? colors.onAct : colors.faint} /></View> : value > 0 && tone !== 'grey' ? <View style={[styles.statDot, { backgroundColor: tones[tone].solid }]} /> : null}
+        <Text variant="display" color={ink} style={tabular}>{value}</Text>
+        {icon ? <View><Icon name={icon} size={20} color={ink} /></View> : value > 0 && tone !== 'grey' ? <View style={[styles.statDot, { backgroundColor: tones[tone].solid }]} /> : null}
       </View>
       <Text maxFontSizeMultiplier={1.2} variant="small" color={on ? colors.onAct : colors.soft}>{label}</Text>
     </>
@@ -244,19 +223,18 @@ export function Stat({ value, label, icon, tone = 'grey', on, onPress, hint }: S
 export function Shortcut({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Press accessibilityRole="button" onPress={onPress} ripple={ripples.onLight} round={radius.inner} shrink={0.97} style={[styles.stat, styles.shortcut]}>
-      <View><Icon name={icon} size={23} /></View>
-      <Text maxFontSizeMultiplier={1.2} variant="small" color={colors.ink} style={styles.shortcutText}>{label}</Text>
+      <View><Icon name={icon} /></View>
+      <Text variant="label" weight="semi" maxFontSizeMultiplier={1.2}>{label}</Text>
     </Press>
   );
 }
 
-const noteIcon: Record<Tone, LineName> = { red: 'mark', amber: 'mark', green: 'check', grey: 'info', main: 'info' };
+const noteIcon: Record<Tone, IconName> = { red: 'alert', amber: 'alertCircle', green: 'checkCircle', grey: 'info', main: 'info' };
 
 export function Note({ children, tone = 'grey' }: { children: ReactNode; tone?: Tone }) {
   return (
     <View style={[styles.note, { backgroundColor: tones[tone].bg }]}>
-      <View style={[styles.noteDot, { backgroundColor: tones[tone].fg }]}><Line name={noteIcon[tone]} size={13} color="#FFFFFF" width={2.8} /></View>
-      <Text style={styles.noteText} color={tones[tone].fg}>{children}</Text>
+      <IconText icon={noteIcon[tone]} variant="label" color={tones[tone].fg}>{children}</IconText>
     </View>
   );
 }
@@ -274,13 +252,13 @@ export function Assure({ icon, title, body }: { icon: IconName; title: string; b
   );
 }
 
-export const Hint = ({ children }: { children: string }) => <Text style={styles.hint} color={colors.soft}>{children}</Text>;
+export const Hint = ({ children }: { children: string }) => <Text variant="small">{children}</Text>;
 
 export function Empty({ icon, title, body }: { icon: IconName; title: string; body: string }) {
   return (
     <View style={styles.empty}>
-      <Tile icon={icon} size={64} />
-      <Text variant="section" center>{title}</Text>
+      <Tile icon={icon} big />
+      <Text variant="heading" center>{title}</Text>
       <Text variant="small" center>{body}</Text>
     </View>
   );
@@ -289,7 +267,8 @@ export function Empty({ icon, title, body }: { icon: IconName; title: string; bo
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
+  /** The arrow does not fill its box, so the box is moved until the arrow itself stands on the edge. */
+  end: { marginRight: -5 },
   page: { paddingHorizontal: space.page, gap: space.gap, flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   block: { gap: space.gap },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
@@ -297,34 +276,30 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: space.page, paddingTop: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
   actions: { gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-  headline: { paddingHorizontal: 2, paddingTop: 6, paddingBottom: 10 },
+  headline: { paddingTop: 8, paddingBottom: 8 },
   balance: { width: 48 },
   round: { borderRadius: 99, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: -4, right: -4, minWidth: 21, height: 21, borderRadius: 11, paddingHorizontal: 5, backgroundColor: colors.red, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: colors.onRed, fontFamily: fonts.semi, fontSize: 11, lineHeight: 13 },
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 6 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 9, paddingBottom: 11 },
+  badge: { position: 'absolute', top: -4, right: -4, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 4, backgroundColor: colors.red, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: space.card },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: space.inset, paddingTop: 8, paddingBottom: 12 },
   cells: { gap: 4 },
-  cell: { backgroundColor: colors.inner, borderRadius: radius.inner },
-  panel: { backgroundColor: colors.inner, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 16 },
-  tile: { backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' },
-  avatar: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#E4E8E6' },
-  avatarDark: { backgroundColor: colors.act },
-  chip: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6, flexShrink: 0 },
+  cell: { backgroundColor: colors.inner, borderRadius: radius.inner, padding: space.inset },
+  tight: { padding: space.card },
+  panel: { backgroundColor: colors.inner, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: space.card + space.inset - 1, gap: 16 },
+  tile: { width: 44, height: 44, borderRadius: radius.tile, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' },
+  tileBig: { width: 60, height: 60, borderRadius: radius.inner, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.tile },
+  avatarBig: { width: 60, height: 60, borderRadius: 30 },
+  chip: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 4, flexShrink: 0 },
   chipButton: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center' },
-  chipText: { fontFamily: fonts.semi, fontSize: 13, lineHeight: 17, ...tabular },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, borderRadius: radius.inner, backgroundColor: colors.inner },
-  rowValue: { fontFamily: fonts.semi, fontSize: 14, color: colors.ink, ...tabular, textAlign: 'right', flexShrink: 0, maxWidth: '45%' },
-  note: { borderRadius: radius.inner, paddingLeft: 13, paddingRight: 16, paddingVertical: 13, flexDirection: 'row', gap: 11 },
-  noteDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  noteText: { flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 20, fontFamily: fonts.medium },
-  stat: { flex: 1, minWidth: 0, borderRadius: radius.inner, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 13, gap: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 10, paddingHorizontal: space.inset, borderRadius: radius.inner, backgroundColor: colors.inner },
+  rowValue: { ...tabular, textAlign: 'right', flexShrink: 0, maxWidth: '45%' },
+  note: { borderRadius: radius.inner, paddingHorizontal: space.card + space.inset, paddingVertical: 14 },
+  stat: { flex: 1, minWidth: 0, borderRadius: radius.inner, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 13, paddingTop: 8, paddingBottom: 12 },
   statOn: { backgroundColor: colors.act, borderColor: colors.act },
   statTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statDot: { width: 8, height: 8, borderRadius: 4 },
-  shortcut: { gap: 12, paddingTop: 14 },
-  shortcutText: { fontFamily: fonts.semi },
-  assure: { borderRadius: radius.inner, borderWidth: 1, borderColor: colors.line, paddingLeft: 10, paddingRight: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  hint: { fontSize: 15, lineHeight: 21, paddingHorizontal: 2 },
+  shortcut: { gap: 12, paddingTop: 13 },
+  assure: { borderRadius: radius.inner, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space.card + space.inset - 1, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   empty: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 20, backgroundColor: colors.inner, borderRadius: radius.inner },
 });

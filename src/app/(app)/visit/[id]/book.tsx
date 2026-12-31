@@ -7,7 +7,7 @@ import { bookingDays, planResult, reminderText, type NextAction } from '../../..
 import { atHour, dayMonth, shortDate, weekday } from '../../../../domain/time';
 import type { Barriers, BookingKind } from '../../../../domain/types';
 import { replaceWith, withVisit } from '../../../../hooks/visitFlow';
-import { colors, fonts, radius } from '../../../../theme';
+import { colors, radius } from '../../../../theme';
 import { useApp } from '../../../../store';
 
 /** Early-morning urine is tested first, so it gets the first hour. */
@@ -30,17 +30,17 @@ function DayPicker({ action, value, onChange }: { action: NextAction; value: num
   const chosen = left(value);
   return (
     <Card
-      title={`${action.title}, ${shortDate(value)}`}
+      title={`${action.title}, ${shortDate(value).replace(' ', '\u00a0')}`}
       right={offline ? <Chip>Places not known</Chip> : chosen === undefined ? <ActivityIndicator color={colors.ink} /> : <Chip tone={chosen === 0 ? 'red' : chosen < 4 ? 'amber' : 'green'}>{chosen === 0 ? 'Full' : `${chosen} left`}</Chip>}
     >
-      <Cell pad={7}><View accessibilityRole="radiogroup" style={styles.days}>
+      <Cell tight><View accessibilityRole="radiogroup" style={styles.days}>
         {days.map((day) => {
           const on = day === value;
           const full = left(day) === 0;
           return (
             <Press key={day} accessibilityRole="radio" aria-checked={on} aria-disabled={full} accessibilityLabel={`${weekday(day)} ${dayMonth(day)}${full ? ', full' : ''}`} disabled={full} onPress={() => onChange(day)} shrink={0.95} style={[styles.day, on ? styles.dayOn : null, full ? styles.dayFull : null]}>
-              <Text variant="small" color={on ? colors.onAct : colors.soft} style={styles.dayName}>{weekday(day).slice(0, 3)}</Text>
-              <Text color={on ? colors.onAct : colors.ink} style={styles.dayNumber}>{new Date(day).getDate()}</Text>
+              <Text variant="tiny" color={on ? colors.onAct : colors.soft}>{weekday(day).slice(0, 3)}</Text>
+              <Text variant="talk" color={on ? colors.onAct : colors.ink}>{new Date(day).getDate()}</Text>
             </Press>
           );
         })}
@@ -87,6 +87,4 @@ const styles = StyleSheet.create({
   day: { flex: 1, alignItems: 'center', gap: 2, borderRadius: radius.tile, paddingVertical: 12, backgroundColor: colors.tile },
   dayOn: { backgroundColor: colors.act },
   dayFull: { opacity: 0.4 },
-  dayName: { fontSize: 13 },
-  dayNumber: { fontFamily: fonts.head, fontSize: 22, lineHeight: 27, letterSpacing: -0.5 },
 });

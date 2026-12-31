@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, fonts, tabular } from '../theme';
+import { colors, tabular } from '../theme';
 import { Text } from './ui';
 
 export const CODE_LENGTH = 6;
@@ -13,7 +13,7 @@ export function CodeInput({ value, onChange, error }: { value: string; onChange:
     <Pressable accessible={false} onPress={() => input.current?.focus()} style={styles.row}>
       {Array.from({ length: CODE_LENGTH }, (_, i) => (
         <View key={i} style={[styles.box, focused && i === Math.min(value.length, CODE_LENGTH - 1) ? styles.now : null, error ? styles.error : null]}>
-          <Text maxFontSizeMultiplier={1.1} style={styles.digit}>{value[i] ?? ''}</Text>
+          <Text variant="title" maxFontSizeMultiplier={1.1} style={tabular}>{value[i] ?? ''}</Text>
         </View>
       ))}
       <TextInput
@@ -39,6 +39,5 @@ const styles = StyleSheet.create({
   box: { flex: 1, height: 62, borderRadius: 14, borderWidth: 1, borderColor: colors.field, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   now: { borderColor: colors.ink, boxShadow: `0px 0px 0px 1px ${colors.ink}` },
   error: { borderColor: colors.red },
-  digit: { fontFamily: fonts.head, fontSize: 26, lineHeight: 32, ...tabular },
   input: { ...StyleSheet.absoluteFill, opacity: 0.02, outlineWidth: 0 },
 });

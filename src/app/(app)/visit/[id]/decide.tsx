@@ -38,7 +38,7 @@ export default withVisit(function Decide({ visit, person }) {
       <Hint>{`The app compares numbers with limits. You can see ${firstName(person)}, so you decide.`}</Hint>
       <Card title="What do you want to do?"><PickList options={choices} value={choice} onChange={setChoice} /></Card>
       <Card title="Why?"><PickList options={options(reviewReasons)} value={reason} onChange={setReason} /></Card>
-      <Button title="Danger now, send to hospital" icon="mark" kind="light" color={colors.redDeep} compact onPress={() => replaceWith(`/emergency/${startEmergency(visit.id, 'dangerSign')}`)} />
+      <Button title="Danger now, send to hospital" icon="alert" kind="light" color={colors.redDeep} compact onPress={() => replaceWith(`/emergency/${startEmergency(visit.id, 'dangerSign')}`)} />
     </Screen>
   );
 });

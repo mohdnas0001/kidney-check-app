@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { MainBar } from '../../../components/HeaderActions';
-import { Line } from '../../../components/Icon';
 import { ageText } from '../../../components/person';
-import { Avatar, Button, Card, Chip, go, Header, Row, Screen, Shortcut, Text } from '../../../components/ui';
+import { Avatar, Button, Card, Chip, go, Header, IconText, Row, Screen, Shortcut, Text } from '../../../components/ui';
 import { isOpen, MAX_OPEN, needYou, queue, type QueueEntry } from '../../../domain/flow';
 import { bookingLabel } from '../../../domain/rules';
 import { clock, countdown, isSameDay, headDate, plural } from '../../../domain/time';
@@ -10,7 +9,7 @@ import type { Person } from '../../../domain/types';
 import { useNow } from '../../../hooks/useNow';
 import { openVisitStep } from '../../../hooks/visitFlow';
 import { isOffline, useApp } from '../../../store';
-import { colors, fonts, tabular } from '../../../theme';
+import { colors, space } from '../../../theme';
 
 /** The one person to go to now, with the one thing to do. Black means now, white means there is still time, red means danger. */
 function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry; person: Person; now: number }) {
@@ -27,11 +26,11 @@ function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry
     <View style={[styles.next, look]}>
       <Pressable accessible={false} focusable={false} onPress={open} style={styles.who}>
         <View style={styles.tagRow}>
-          <Text variant="small" color={quiet} style={[styles.tag, styles.flex]}>{waiting ? 'First to be ready' : red ? 'Go to this person now' : 'Next person'}</Text>
-          {closes ? <View style={styles.time}><Line name="clock" size={15} color={ink} /><Text maxFontSizeMultiplier={1.2} color={ink} style={styles.timeText}>{closes}</Text></View> : null}
+          <Text variant="label" color={quiet} style={styles.flex}>{waiting ? 'First to be ready' : red ? 'Go to this person now' : 'Next person'}</Text>
+          {closes ? <IconText icon="clock" size={16} variant="label" weight="semi" maxFontSizeMultiplier={1.2} color={ink} style={styles.time}>{closes}</IconText> : null}
         </View>
         <Text variant="title" color={ink} numberOfLines={2}>{person.name}</Text>
-        <Text color={quiet}>{step.detail}</Text>
+        <Text variant="body" color={quiet}>{step.detail}</Text>
       </Pressable>
       <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'onRed' : waiting ? 'light' : 'onDark'} onPress={open} />
     </View>
@@ -77,8 +76,8 @@ export default function Queue() {
         <View style={styles.empty}>
           <Button title="Scan or add a person" icon="scan" onPress={() => go('/scan')} />
           <View style={styles.tiles}>
-            <Shortcut icon="person" label="New person" onPress={() => go('/matches')} />
-            <Shortcut icon="phone" label="Follow-up" onPress={() => go('/follow-up')} />
+            <Shortcut icon="personAdd" label="New person" onPress={() => go('/matches')} />
+            <Shortcut icon="follow" label="Follow-up" onPress={() => go('/follow-up')} />
             <Shortcut icon="help" label="How to use" onPress={() => go('/settings/help')} />
           </View>
         </View>
@@ -118,14 +117,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   hello: { gap: 2, paddingBottom: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingBottom: 6 },
-  next: { borderRadius: 28, backgroundColor: colors.act, padding: 8, gap: 18 },
+  next: { borderRadius: 28, backgroundColor: colors.act, padding: 6, gap: 16 },
   nextRed: { backgroundColor: colors.redDeep },
   nextWaiting: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  who: { gap: 3, paddingHorizontal: 12, paddingTop: 11 },
-  tagRow: { flexDirection: 'row', alignItems: 'center', minHeight: 28, gap: 10 },
-  tag: { fontFamily: fonts.medium },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  timeText: { fontFamily: fonts.semi, fontSize: 14, lineHeight: 18, ...tabular },
+  who: { gap: 2, paddingHorizontal: space.inset, paddingTop: 10 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 4 },
+  time: { gap: 6 },
   empty: { gap: 12, paddingTop: 2 },
   tiles: { flexDirection: 'row', gap: 8 },
   places: { flexDirection: 'row', alignItems: 'center', gap: 8 },

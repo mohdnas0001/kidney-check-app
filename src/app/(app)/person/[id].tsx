@@ -64,11 +64,11 @@ export default function PersonSummary() {
   return (
     <Screen footer={<Button title={title} disabled={!open && !room} onPress={start} />}>
       <Header title="Person" back="/queue" />
-      <Card pad={14}>
+      <Card whole>
         <View style={styles.top}>
-          <Avatar name={person.name} size={64} />
+          <Avatar name={person.name} big />
           <View style={styles.name}>
-            <Text variant="screen">{person.name}</Text>
+            <Text variant="heading">{person.name}</Text>
             <Text variant="small">{`${person.ward} ward`}</Text>
           </View>
           <Chip tone="main" label="Show card" onPress={() => go(`/card/${person.id}`)}>{person.cardCode}</Chip>
@@ -97,7 +97,7 @@ export default function PersonSummary() {
           {last.urine ? <Cell><Scale zones={SCALES.urine} title="Meaning, in mg/mmol" value={last.urine.acr} shown={round1(last.urine.acr)} /></Cell> : null}
         </Card>
       ) : null}
-      <Card title="What this person agreed to" right={consent ? <Text variant="small">{dayMonth(consent.at)}</Text> : null}>
+      <Card title="What they agreed to" right={consent ? <Text variant="small">{dayMonth(consent.at)}</Text> : null}>
         {consent ? agreements.map((a) => (
           <Row key={a.key} icon={a.icon} title={a.title} sub={consent[a.key] ? undefined : a.off} right={<Toggle label={a.title} value={consent[a.key]} on="YES" off="NO" onChange={(v) => change(a.key, v)} />} />
         )) : <Row icon="shield" title="Not asked yet" sub="It is asked before the first test" />}
@@ -114,6 +114,6 @@ export default function PersonSummary() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 14 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12 },
   name: { flex: 1, minWidth: 0, gap: 2 },
 });

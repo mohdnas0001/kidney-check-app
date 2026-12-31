@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { Toggle } from '../../../../components/form';
-import { Line } from '../../../../components/Icon';
+import { Icon } from '../../../../components/Icon';
 import { firstName } from '../../../../components/person';
 import { Button, Card, go, Row, Screen, Text } from '../../../../components/ui';
 import { bookingLabel } from '../../../../domain/rules';
@@ -22,7 +22,7 @@ export default withVisit(function Finished({ visit, person }) {
   return (
     <Screen footer={<Button title="Next person" onPress={toQueue} />}>
       <View style={styles.top}>
-        <Animated.View entering={ZoomIn.duration(260)} style={styles.sign}><Line name="check" size={30} color={colors.white} width={2} /></Animated.View>
+        <Animated.View entering={ZoomIn.duration(260)} style={styles.sign}><Icon name="check" size={32} color={colors.white} /></Animated.View>
         <Text accessibilityRole="header" variant="display">{booked.length > 0 ? `${firstName(person)} is booked` : `${firstName(person)} is finished`}</Text>
         <Text color={colors.soft}>{offline ? 'Saved on this phone. It will be sent when there is internet.' : 'Saved on this phone. It goes to the clinic by itself.'}</Text>
       </View>
@@ -45,6 +45,6 @@ export default withVisit(function Finished({ visit, person }) {
 });
 
 const styles = StyleSheet.create({
-  top: { gap: 12, paddingTop: 28, paddingBottom: 12, paddingHorizontal: 2 },
+  top: { gap: 12, paddingTop: 28, paddingBottom: 12 },
   sign: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.green.fg },
 });

@@ -37,7 +37,7 @@ function Banner({ item }: { item: AppNotification }) {
         }}
         style={styles.press}
       >
-        <Tile icon={categoryIcon[item.category]} size={42} />
+        <Tile icon={categoryIcon[item.category]} />
         <View style={styles.text}>
           <Text variant="strong" color={urgent ? '#FFFFFF' : undefined}>{item.title}</Text>
           <Text variant="small" color={urgent ? '#FBE4E1' : undefined}>{item.body}</Text>

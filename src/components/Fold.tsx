@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { colors, radius, ripples } from '../theme';
-import { Line, type IconName } from './Icon';
+import { colors, radius, ripples, space } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { EASE } from './Motion';
 import { Press } from './Press';
 import { Text, Tile } from './ui';
@@ -25,7 +25,7 @@ export function Fold({ icon, title, sub, children, start = false }: { icon: Icon
           <Text variant="strong">{title}</Text>
           {sub ? <Text variant="small">{sub}</Text> : null}
         </View>
-        <Animated.View style={turn}><Line name="down" size={19} color={colors.faint} /></Animated.View>
+        <Animated.View style={[styles.end, turn]}><Icon name="down" size={20} color={colors.soft} /></Animated.View>
       </Press>
       <Animated.View aria-hidden={!open} pointerEvents={open ? 'auto' : 'none'} style={[styles.body, body]}>
         <View onLayout={(e) => setHeight(e.nativeEvent.layout.height)} style={styles.inside}>{children}</View>
@@ -36,8 +36,9 @@ export function Fold({ icon, title, sub, children, start = false }: { icon: Icon
 
 const styles = StyleSheet.create({
   cell: { backgroundColor: colors.inner, borderRadius: radius.inner },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, paddingLeft: 10, paddingRight: 16 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 10, paddingHorizontal: space.inset },
+  end: { marginRight: -5 },
   words: { flex: 1, minWidth: 0 },
   body: { overflow: 'hidden' },
-  inside: { position: 'absolute', left: 0, right: 0, top: 0, padding: 14, paddingTop: 6, gap: 14 },
+  inside: { position: 'absolute', left: 0, right: 0, top: 0, padding: space.inset, paddingTop: 6, gap: 14 },
 });

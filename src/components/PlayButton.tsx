@@ -4,8 +4,8 @@ import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay,
 import { phrases, type PhraseId } from '../i18n/phrases';
 import { playPhrases, stopVoice, useVoice } from '../services/voice';
 import { useApp } from '../store';
-import { colors, fonts, radius, ripples, tones } from '../theme';
-import { Line } from './Icon';
+import { colors, radius, ripples, tones } from '../theme';
+import { Icon } from './Icon';
 import { go, Press, Text } from './ui';
 
 /** The heights of the sound wave, from 0 to 1. */
@@ -41,13 +41,13 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
   return (
     <View style={styles.wrap}>
       <Press accessibilityRole="button" accessibilityLabel={on ? `Stop${computer ? ' the computer voice' : ''}` : words} onPress={() => (on ? stopVoice() : void playPhrases(ids, lang))} ripple={ripples.onLight} round={29} style={[styles.button, on ? styles.on : null]}>
-        <View style={styles.round}><Line name={on ? 'stop' : 'play'} size={18} color={colors.white} width={1.8} /></View>
-        <Text style={styles.text}>{words}</Text>
+        <View style={styles.round}><Icon name={on ? 'stop' : 'play'} size={20} color={colors.white} solid /></View>
+        <Text variant="strong" style={styles.text}>{words}</Text>
         <View style={styles.wave}>{WAVE.map((h, i) => <Bar key={i} index={i} height={h} on={on} />)}</View>
       </Press>
       {none ? (
         <Press accessibilityRole="button" onPress={() => go(`/settings/voice?phrase=${missing}`)} style={styles.missing}>
-          <Text variant="small" color={colors.amberInk}>No Hausa recording yet. Read the words aloud, or tap to record.</Text>
+          <Text variant="label" color={colors.amberInk}>No Hausa recording yet. Read the words aloud, or tap to record.</Text>
         </Press>
       ) : null}
     </View>
@@ -55,13 +55,13 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
 }
 
 /** The words for the person: the chosen language large, English under it when that is switched on. */
-export function Talk({ id, size = 24, center }: { id: PhraseId; size?: number; center?: boolean }) {
+export function Talk({ id, size = 'talk', center }: { id: PhraseId; size?: 'title' | 'talk' | 'heading'; center?: boolean }) {
   const { patientLanguage, showEnglish } = useApp((s) => s.settings);
   const p = phrases[id];
   return (
     <View style={styles.talk}>
-      <Text accessibilityLanguage={patientLanguage} center={center} style={{ fontFamily: fonts.head, fontSize: size, lineHeight: size * 1.27, letterSpacing: -size * 0.022 }}>{p[patientLanguage]}</Text>
-      {patientLanguage === 'ha' && showEnglish ? <Text center={center} style={styles.english} color={colors.soft}>{p.en}</Text> : null}
+      <Text accessibilityLanguage={patientLanguage} variant={size} weight="medium" center={center}>{p[patientLanguage]}</Text>
+      {patientLanguage === 'ha' && showEnglish ? <Text center={center} color={colors.soft}>{p.en}</Text> : null}
     </View>
   );
 }
@@ -71,10 +71,9 @@ const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 28, backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.line, paddingLeft: 5, paddingRight: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.pine, alignItems: 'center', justifyContent: 'center' },
   on: { backgroundColor: colors.pineSoft, borderColor: colors.pine },
-  text: { flex: 1, minWidth: 0, fontFamily: fonts.semi, fontSize: 15.5, lineHeight: 20 },
+  text: { flex: 1, minWidth: 0 },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 26 },
   bar: { width: 2, borderRadius: 1 },
   missing: { minHeight: 44, justifyContent: 'center', backgroundColor: tones.amber.bg, borderRadius: radius.tile, paddingHorizontal: 12, paddingVertical: 8 },
-  talk: { gap: 10 },
-  english: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
+  talk: { gap: 8 },
 });

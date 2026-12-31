@@ -16,5 +16,5 @@ export function Brand({ title, sub, big }: { title: string; sub: string; big?: b
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 10, paddingTop: 10, paddingBottom: 6 },
-  big: { alignItems: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 2 },
+  big: { alignItems: 'flex-start', paddingTop: 22, paddingBottom: 14 },
 });

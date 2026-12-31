@@ -69,12 +69,12 @@ export default function History() {
         <Row icon={appointment.kind === 'bp' ? 'cuff' : appointment.kind === 'urine' ? 'cup' : 'hospital'} title={bookingLabel[appointment.kind]} sub={`${appointment.at < startOfDay(now) ? 'Was due' : 'Due'} ${longDate(appointment.at)}, ${clock(appointment.at)}`} />
       </Card>
       {missed && !appointment.noContact ? (
-        <Card title="Calls, home visit, supervisor" pad={10}><FollowTrack big item={f} visited={mine.some((c) => c.type === 'visit')} /></Card>
+        <Card title="Calls, home visit, supervisor" whole><FollowTrack big item={f} visited={mine.some((c) => c.type === 'visit')} /></Card>
       ) : null}
       {appointment.noContact ? <Note tone="amber">This person did not agree to calls or visits. Do not contact them.</Note> : null}
       {appointment.handedToSupervisor ? <Note>Your supervisor has this follow-up now.</Note> : null}
       {mine.length > 0 || missed ? (
-        <Card title="What has happened" pad={14}>
+        <Card title="What has happened" whole>
           {mine.map((c, i) => <Event key={c.id} last={missedAt === undefined && i === mine.length - 1} title={describe(c)} sub={`${longDate(c.at)}, ${clock(c.at)}${c.note ? `. ${c.note}` : ''}`} color={c.result === 'willCome' ? tones.green.solid : tones.amber.solid} />)}
           {missedAt !== undefined ? <Event title="Missed the visit" sub={longDate(missedAt)} color={colors.red} last /> : null}
         </Card>

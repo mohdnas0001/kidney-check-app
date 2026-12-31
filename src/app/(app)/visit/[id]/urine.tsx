@@ -63,7 +63,7 @@ export default withVisit(function Urine({ visit, person }) {
         />
         <Row icon="card" title="Cup matches the card" sub={person.cardCode} right={<Chip tone={visit.cupScannedAt ? 'green' : 'amber'}>{visit.cupScannedAt ? 'Matched' : 'Check it'}</Chip>} />
       </Card>
-      <Card title="Albumin result" pad={12}>
+      <Card title="Albumin result" whole>
         <View style={styles.form}>
           <BigNumber label="Number shown on the test" value={value} onChange={setValue} decimal />
           <Segmented label="Unit" options={[{ value: 'mg/mmol', label: 'mg/mmol' }, { value: 'mg/g', label: 'mg/g' }]} value={unit} onChange={setUnit} />
@@ -79,4 +79,4 @@ export default withVisit(function Urine({ visit, person }) {
   );
 });
 
-const styles = StyleSheet.create({ form: { gap: 14 }, scale: { paddingTop: 4, paddingBottom: 4, paddingHorizontal: 4 } });
+const styles = StyleSheet.create({ form: { gap: 14 }, scale: { paddingTop: 4 } });

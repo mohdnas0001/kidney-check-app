@@ -57,7 +57,7 @@ export default function Code() {
     >
       <Header title="Enter the code" back="/sign-in" />
       <Hint>{`We sent a 6-number code to ${request.sentTo}. It works for five minutes.`}</Hint>
-      <Card pad={14}><CodeInput value={code} onChange={change} error={!!error} /></Card>
+      <Card whole><CodeInput value={code} onChange={change} error={!!error} /></Card>
       {error ? <Note tone="red">{error}</Note> : null}
       {request.demoCode ? <DemoMessage code={request.demoCode} onUse={change} /> : null}
     </Screen>
