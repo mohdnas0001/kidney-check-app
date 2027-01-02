@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { api, setApiOffline, type DayPack, type Session, type User } from '../api';
+import { CLINIC } from '../domain/clinic';
 import { mergeDue, planNotifications } from '../domain/notificationPlan';
 import { needsBp, needsUrine, timerLengths } from '../domain/flow';
 import { bpStep, isDanger, sampleFor, toMgPerMmol } from '../domain/rules';
@@ -195,7 +196,7 @@ export const useApp = create<AppState>()(
 
       const placeName = () => {
         const { info, day } = get();
-        return info?.places.find((p) => p.id === day?.placeId)?.name ?? 'Hadejia clinic';
+        return info?.places.find((p) => p.id === day?.placeId)?.name ?? CLINIC;
       };
 
       const recordData = (o: OutboxItem) => {
@@ -395,7 +396,7 @@ export const useApp = create<AppState>()(
         finishVisit: (visitId, bookings, barriers) => {
           const visit = visitById(visitId);
           const made = bookings.map((b): Appointment => ({
-            id: newId(), personId: visit.personId, kind: b.kind, at: b.at, place: 'Hadejia clinic', status: 'booked', barriers,
+            id: newId(), personId: visit.personId, kind: b.kind, at: b.at, place: CLINIC, status: 'booked', barriers,
             ...(visit.consent?.contact === false ? { noContact: true } : {}),
           }));
           if (visit.appointmentId) patchAppointment(visit.appointmentId, { status: 'done' });
@@ -487,7 +488,9 @@ export const useApp = create<AppState>()(
     },
     {
       name: 'kidney-check',
-      version: 1,
+      version: 2,
+      // Records saved by version 1 still have the old name of the clinic.
+      migrate: (saved, from) => (from < 2 ? JSON.parse(JSON.stringify(saved).replaceAll('Hadejia clinic', CLINIC)) : saved),
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, syncing, banners, connected, locked, ...rest }) => rest,
       onRehydrateStorage: () => (state) => {

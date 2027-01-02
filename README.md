@@ -3,7 +3,7 @@
 A mobile app for early detection of kidney disease in Hadejia and Jigawa, Nigeria.
 A health worker registers a person, asks for agreement in Hausa, measures blood pressure, reads a urine test, gives the result and books the next visit. The app then makes sure nobody is forgotten.
 
-> **Demo only.** Every person in the app is made up, the server is a mock, and the medical limits and the Hausa text are drafts. Read [Before real patients](#before-real-patients) first.
+> **Demo only.** Every person in the app is made up, the server is a mock, and the medical limits and the Hausa text are drafts. This is not an official app of the clinic it names. Read [Before real patients](#before-real-patients) first.
 
 ## Run it
 

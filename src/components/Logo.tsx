@@ -1,24 +1,17 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { G, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { colors } from '../theme';
 
-/** One kidney and the tube below it. The same shapes as assets/logo.svg. */
-const KIDNEY = 'M39 21C26 14 11 27 11 47C11 66 23 81 34.5 78.5C44 76.4 43.5 67.5 39 60.5C35.5 55 35.8 49.5 40 44.5C46.5 36.8 48 26 39 21Z';
-const TUBE = 'M39 52.5C44.5 53 46.5 57.5 46.5 64V86';
+/** The same shapes as assets/logo.svg. */
+const KIDNEY = 'M45 24A10 10 0 0 0 35 14C20 14 10 30 10 50C10 70 20 86 35 86A10 10 0 0 0 45 76V62A6 6 0 0 0 39 56H35A6 6 0 0 1 35 44H39A6 6 0 0 0 45 38Z';
+const LINES = 'M60.2 19.2H70.6M60.2 34.6H82.9M69.2 50H84.8M60.2 65.4H82.9M60.2 80.8H70.6';
 
-const Half = ({ color, flip }: { color: string; flip?: boolean }) => (
-  <G transform={flip ? 'translate(100 0) scale(-1 1)' : undefined}>
-    <Path d={KIDNEY} fill={color} />
-    <Path d={TUBE} fill="none" stroke={color} strokeWidth={5} strokeLinecap="round" />
-  </G>
-);
-
-/** The sign of the app: two kidneys on navy. */
+/** The sign of the app: one solid kidney, and one made of the lines of a scan. */
 export const Logo = ({ size = 64 }: { size?: number }) => (
   <View aria-hidden style={[styles.box, { width: size, height: size, borderRadius: size * 0.27 }]}>
-    <Svg width={size * 0.74} height={size * 0.74} viewBox="0 1.2 100 100">
-      <Half color={colors.white} />
-      <Half color={colors.sky} flip />
+    <Svg width={size * 0.68} height={size * 0.68} viewBox="0 0 100 100">
+      <Path d={KIDNEY} fill={colors.white} />
+      <Path d={LINES} fill="none" stroke={colors.sky} strokeWidth={10.4} strokeLinecap="round" />
     </Svg>
   </View>
 );

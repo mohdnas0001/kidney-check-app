@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { unreadCount } from '../domain/notificationPlan';
 import { useApp } from '../store';
 import { go, IconText, RoundButton } from './ui';
@@ -7,9 +7,11 @@ import { go, IconText, RoundButton } from './ui';
 export function MainBar() {
   const unread = useApp((s) => unreadCount(s.notifications));
   const place = useApp((s) => s.info?.places.find((p) => p.id === s.day?.placeId)?.name);
+  // The name of a clinic is long, so a narrow phone shows it one size smaller.
+  const narrow = useWindowDimensions().width < 380;
   return (
     <View style={styles.bar}>
-      <IconText icon="pin" numberOfLines={1} style={styles.place}>{place ?? 'No place chosen'}</IconText>
+      <IconText icon="pin" variant={narrow ? 'label' : 'strong'} weight="semi" numberOfLines={2} style={styles.place}>{place ?? 'No place chosen'}</IconText>
       <RoundButton icon="bell" label="Alerts" badge={unread} onPress={() => go('/notifications')} />
       <RoundButton icon="gear" label="Settings" onPress={() => go('/settings')} />
     </View>

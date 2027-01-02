@@ -1,4 +1,5 @@
 /** Made-up people for the demo. None of them is real. Dates are always counted from today. */
+import { CLINIC } from '../domain/clinic';
 import { atHour, MINUTE, HOUR } from '../domain/time';
 import type { Appointment, BookingKind, ContactAttempt, Person, RiskAnswers, Visit } from '../domain/types';
 import type { DayPack, User } from './types';
@@ -43,7 +44,7 @@ export function makeDayPack(now: number): DayPack {
 
   const consent = { test: true, contact: true, share: true, at: now - 20 * MINUTE };
   const noDelay = { fever: false, infection: false, period: false };
-  const place = 'Hadejia clinic';
+  const place = CLINIC;
 
   const past = (id: string, personId: string, daysAgo: number, bp: [number, number], acr?: number): Visit => ({
     id, personId, kind: 'first', place, startedAt: atHour(now, -daysAgo, 10), finishedAt: atHour(now, -daysAgo, 10, 25),
@@ -99,7 +100,7 @@ export function makeDayPack(now: number): DayPack {
 
   return {
     places: [
-      { id: 'clinic', kind: 'clinic', name: place, detail: '12 people expected this week', assigned: true },
+      { id: 'clinic', kind: 'clinic', name: place, detail: 'Hadejia, 12 people expected this week', assigned: true },
       { id: 'home', kind: 'home', name: 'Home visits', detail: '3 people in 2 wards', assigned: false },
       { id: 'mosque', kind: 'mosque', name: 'Mosque day', detail: 'No visit planned today', assigned: false },
       { id: 'market', kind: 'market', name: 'Market day', detail: 'No visit planned today', assigned: false },
