@@ -9,7 +9,7 @@ import { EASE } from './Motion';
 import { Press } from './Press';
 import { Text } from './ui';
 
-/** The edge of the field in use turns black. */
+/** The edge of the field in use turns navy. */
 function useFocusLight(error?: boolean) {
   const [focused, setFocused] = useState(false);
   const t = useSharedValue(0);
@@ -85,7 +85,7 @@ export interface Option<T> {
   label: string;
 }
 
-/** A row of choices where one can be picked. The black pill slides to the new choice. */
+/** A row of choices where one can be picked. The navy pill slides to the new choice. */
 export function Segmented<T extends string | boolean>({ label, options, value, onChange }: { label: string; options: readonly Option<T>[]; value: T | null; onChange: (v: T) => void }) {
   const at = options.findIndex((o) => o.value === value);
   const [width, setWidth] = useState(0);
@@ -120,7 +120,7 @@ export function Segmented<T extends string | boolean>({ label, options, value, o
 const TRACK = 70;
 const KNOB = 28;
 
-/** A sliding switch with the word inside the track. Empty is off, black is on. */
+/** A sliding switch with the word inside the track. Empty is off, navy is on. */
 export function Toggle({ label, value, onChange, on = 'ON', off = 'OFF', disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; on?: string; off?: string; disabled?: boolean }) {
   const x = useSharedValue(value ? 1 : 0);
   useEffect(() => {
@@ -155,7 +155,7 @@ export const Answers = ({ children }: { children: ReactNode }) => <View style={s
 /** Long enough to see the answer fill with colour before the next question comes. */
 const SEE_ANSWER = 230;
 
-/** An answer to a question that is read aloud. It fills with black, or red for danger, then the next question comes. */
+/** An answer to a question that is read aloud. It fills with navy, or red for danger, then the next question comes. */
 export function AnswerButton({ title, sub, icon, danger, selected, onPress }: { title: string; sub?: string; icon: IconName; danger?: boolean; selected?: boolean; onPress: () => void }) {
   const [picked, setPicked] = useState(false);
   const short = useShort();
@@ -260,7 +260,7 @@ export function Keypad({ onKey, onDelete, onFinger, disabled }: { onKey: (digit:
   );
 }
 
-/** Browsers draw their own black focus line. The fields here already show focus with a black edge. */
+/** Browsers draw their own black focus line. The fields here already show focus with a navy edge. */
 const noWebOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
 
 const SEGMENT_PAD = 5;

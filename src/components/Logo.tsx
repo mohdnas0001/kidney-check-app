@@ -13,12 +13,12 @@ const Half = ({ color, flip }: { color: string; flip?: boolean }) => (
   </G>
 );
 
-/** The sign of the app: two kidneys on black. */
+/** The sign of the app: two kidneys on navy. */
 export const Logo = ({ size = 64 }: { size?: number }) => (
   <View aria-hidden style={[styles.box, { width: size, height: size, borderRadius: size * 0.27 }]}>
     <Svg width={size * 0.74} height={size * 0.74} viewBox="0 1.2 100 100">
       <Half color={colors.white} />
-      <Half color={colors.mint} flip />
+      <Half color={colors.sky} flip />
     </Svg>
   </View>
 );

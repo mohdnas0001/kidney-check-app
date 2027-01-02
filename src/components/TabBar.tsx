@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { followUpList } from '../domain/followUp';
 import { useApp } from '../store';
-import { colors, ripples, shadowStrong } from '../theme';
+import { colors, fade, ripples, shadowStrong } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { EASE } from './Motion';
 import { Press } from './Press';
@@ -21,7 +21,7 @@ const WIDTH = 80;
 const HEIGHT = 56;
 const PAD = 5;
 
-/** The black pill behind the open tab. Its front edge is quicker than its back edge, so it stretches while it moves. */
+/** The navy pill behind the open tab. Its front edge is quicker than its back edge, so it stretches while it moves. */
 function Slider({ at }: { at: number }) {
   const front = useSharedValue(at);
   const back = useSharedValue(at);
@@ -57,7 +57,7 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-      <LinearGradient pointerEvents="none" colors={['rgba(245,246,245,0)', 'rgba(245,246,245,0.96)']} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={[fade(colors.bg, 0), fade(colors.bg, 0.96)]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
       <View style={styles.tabs}>
         <Slider at={state.index} />
         {state.routes.map((route, i) => {
@@ -75,8 +75,8 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
           );
         })}
       </View>
-      <Press accessibilityRole="button" accessibilityLabel="Scan a card or add a person" onPress={() => go('/scan')} shrink={0.94} ripple={ripples.onDark} round={33} style={styles.scan}>
-        <View><Icon name="scan" size={32} color={colors.white} /></View>
+      <Press accessibilityRole="button" accessibilityLabel="Scan a card or add a person" onPress={() => go('/scan')} shrink={0.94} ripple={ripples.onLight} round={33} style={styles.scan}>
+        <View><Icon name="scan" size={32} /></View>
       </Press>
     </View>
   );
@@ -88,5 +88,5 @@ const styles = StyleSheet.create({
   slider: { position: 'absolute', top: PAD, height: HEIGHT, borderRadius: HEIGHT / 2, backgroundColor: colors.act },
   tab: { width: WIDTH, height: HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2 },
   dot: { position: 'absolute', top: 7, right: 25, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.white },
-  scan: { width: 66, height: 66, borderRadius: 33, backgroundColor: colors.pine, alignItems: 'center', justifyContent: 'center', ...shadowStrong },
+  scan: { width: 66, height: 66, borderRadius: 33, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center', ...shadowStrong },
 });

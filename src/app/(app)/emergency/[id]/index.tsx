@@ -46,7 +46,7 @@ export default withEmergency(function EmergencyNow({ emergency, person }) {
       <StatusBar style="light" />
       <View style={styles.top}>
         <View style={styles.mark}><Pulse size={68} color="#FFFFFF"><View style={styles.sign}><Icon name="hospital" size={32} color={colors.redDeep} /></View></Pulse></View>
-        <Text accessibilityRole="header" color="#FFFFFF" variant={short ? 'display' : 'reading'}>Send to hospital now</Text>
+        <Text accessibilityRole="header" color="#FFFFFF" variant={short ? 'title' : 'reading'}>Send to hospital now</Text>
         <Text color="#FFFFFF">{`Stop all other tests. Stay with ${firstName(person)} until the car leaves.`}</Text>
       </View>
       <Panel>

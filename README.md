@@ -98,7 +98,8 @@ src/
 
 Text and icons follow one standard, and `type.test.ts` fails when a screen leaves it.
 
-- **Text:** one typeface (Inter), eight sizes and three weights, all in `type` in `src/theme.ts`. A screen picks one with `<Text variant="title">` and never sets its own size.
+- **Text:** two typefaces and seven sizes, all in `type` in `src/theme.ts`. [Unbounded](https://fonts.google.com/specimen/Unbounded) is for titles, names and numbers to remember, [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) for everything to read. Both are free (SIL Open Font License) and have the Hausa letters ɓ ɗ ƙ ƴ. Check those letters first when you try another one. A screen picks a text with `<Text variant="title">` and never sets its own size.
+- **Colour:** light blue (`sky`) marks where to go next and always has dark words on it. Navy (`act`) is what you can press and what is picked. Green, amber and red only say how a result is. All colours are in `src/theme.ts`, and `theme.test.ts` checks that the words stay easy to read.
 - **Icons:** all from [Hugeicons](https://hugeicons.com) (free set, MIT licence), listed in `src/components/Icon.tsx`. To add one, import it there and give it a short name.
 - **An icon with words:** use `IconText`, so both stand on the same centre line, also when the words wrap or the phone uses large text.
 - **Spacing:** words and icons start 18 points from the edge of every card (`space` in `src/theme.ts`).

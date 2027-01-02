@@ -22,7 +22,7 @@ function Bar({ index, height, on }: { index: number; height: number; on: boolean
     return () => cancelAnimation(scale);
   }, [scale, index, on]);
   const style = useAnimatedStyle(() => ({ transform: [{ scaleY: scale.value }] }));
-  return <Animated.View style={[styles.bar, { height: 24 * height, backgroundColor: on ? colors.pine : '#9DA7A2' }, style]} />;
+  return <Animated.View style={[styles.bar, { height: 24 * height, backgroundColor: on ? colors.blue : colors.mute }, style]} />;
 }
 
 /** Plays phrases in the language of the person. Says so clearly when a recording does not exist yet. */
@@ -41,7 +41,7 @@ export function PlayButton({ ids, title }: { ids: readonly PhraseId[]; title?: s
   return (
     <View style={styles.wrap}>
       <Press accessibilityRole="button" accessibilityLabel={on ? `Stop${computer ? ' the computer voice' : ''}` : words} onPress={() => (on ? stopVoice() : void playPhrases(ids, lang))} ripple={ripples.onLight} round={29} style={[styles.button, on ? styles.on : null]}>
-        <View style={styles.round}><Icon name={on ? 'stop' : 'play'} size={20} color={colors.white} solid /></View>
+        <View style={styles.round}><Icon name={on ? 'stop' : 'play'} size={20} solid /></View>
         <Text variant="strong" style={styles.text}>{words}</Text>
         <View style={styles.wave}>{WAVE.map((h, i) => <Bar key={i} index={i} height={h} on={on} />)}</View>
       </Press>
@@ -69,8 +69,8 @@ export function Talk({ id, size = 'talk', center }: { id: PhraseId; size?: 'titl
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
   button: { minHeight: 54, borderRadius: 28, backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.line, paddingLeft: 5, paddingRight: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.pine, alignItems: 'center', justifyContent: 'center' },
-  on: { backgroundColor: colors.pineSoft, borderColor: colors.pine },
+  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
+  on: { backgroundColor: colors.skySoft, borderColor: colors.blue },
   text: { flex: 1, minWidth: 0 },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 26 },
   bar: { width: 2, borderRadius: 1 },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colors, tones } from './theme';
+import { colors, fade, tones } from './theme';
 
 /** Contrast as WCAG 2.2 measures it, from 1 to 21. */
 function contrast(a: string, b: string): number {
@@ -28,7 +28,16 @@ describe('words are easy to read', () => {
     expect(contrast(colors.onRed, colors.red)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.onRed, colors.redDeep)).toBeGreaterThanOrEqual(7);
     expect(contrast(colors.disabledInk, colors.disabled)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.white, colors.pine)).toBeGreaterThanOrEqual(7);
+  });
+
+  it('on light blue', () => {
+    expect(contrast(colors.ink, colors.sky)).toBeGreaterThanOrEqual(7);
+    expect(contrast(colors.ink, colors.skySoft)).toBeGreaterThanOrEqual(7);
+    expect(contrast(colors.skyInk, colors.sky)).toBeGreaterThanOrEqual(5.5);
+  });
+
+  it('on red', () => {
+    expect(contrast(colors.onRedSoft, colors.redDeep)).toBeGreaterThanOrEqual(5.5);
   });
 });
 
@@ -36,9 +45,14 @@ describe('shapes that carry meaning can be seen', () => {
   it.each(Object.entries(surfaces))('on the %s', (_, surface) => {
     expect(contrast(colors.field, surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors.faint, surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colors.blue, surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each([tones.red.solid, tones.amber.solid, tones.green.solid])('result colour %s on a white cell', (c) => {
     expect(contrast(c, colors.inner)).toBeGreaterThanOrEqual(3);
   });
+});
+
+it('fades a colour without changing it', () => {
+  expect(fade('#7AC2FF', 0.5)).toBe('rgba(122,194,255,0.5)');
 });

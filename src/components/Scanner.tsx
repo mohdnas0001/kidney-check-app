@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { success } from '../services/haptics';
-import { colors, radius } from '../theme';
+import { colors, fade, radius } from '../theme';
 import { Icon } from './Icon';
 import { Button, Text } from './ui';
 
@@ -40,7 +40,7 @@ export function Scanner({ onCode, hint }: { onCode: (code: string) => void; hint
         </Svg>
         {live ? null : <Icon name="card" size={40} color="#FFFFFF" />}
         <Animated.View style={[styles.beam, beam]}>
-          <LinearGradient colors={['rgba(168,213,197,0)', colors.mint, 'rgba(168,213,197,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.beamFill} />
+          <LinearGradient colors={[fade(colors.sky, 0), colors.sky, fade(colors.sky, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.beamFill} />
         </Animated.View>
       </View>
       <View style={styles.bottom}>

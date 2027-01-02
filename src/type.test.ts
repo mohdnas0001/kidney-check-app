@@ -6,16 +6,19 @@ import { fonts, type } from './theme';
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
 
 describe('one standard for all text', () => {
-  it('has eight sizes, and every line fits a grid of 2', () => {
-    expect([...new Set(Object.values(type).map((t) => t.fontSize))].sort((a, b) => a - b)).toEqual([12, 14, 16, 18, 20, 24, 32, 48]);
+  it('has seven sizes, and every line fits a grid of 2', () => {
+    expect([...new Set(Object.values(type).map((t) => t.fontSize))].sort((a, b) => a - b)).toEqual([12, 14, 16, 20, 24, 28, 44]);
     for (const t of Object.values(type)) {
       expect(t.lineHeight % 2).toBe(0);
       expect(t.lineHeight).toBeGreaterThan(t.fontSize);
     }
   });
 
-  it('uses one typeface', () => {
-    for (const f of Object.values(fonts)) expect(f).toMatch(/^Inter_/);
+  it('reads in one typeface and uses the other only for titles, names and numbers', () => {
+    const { display, ...words } = fonts;
+    expect(display).toMatch(/^Unbounded_/);
+    for (const f of Object.values(words)) expect(f).toMatch(/^GoogleSansFlex_/);
+    expect(Object.entries(type).filter(([, t]) => t.fontFamily === display).map(([v]) => v)).toEqual(['reading', 'display', 'title', 'heading']);
   });
 
   it('is never changed on a screen', () => {

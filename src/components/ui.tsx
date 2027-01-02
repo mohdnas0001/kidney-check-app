@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, ripples, space, tabular, tones, type Tone } from '../theme';
+import { colors, fade, radius, ripples, space, tabular, tones, type Tone } from '../theme';
 import { Backdrop } from './Backdrop';
 import { SmallAction } from './Button';
 import { Icon, type IconName } from './Icon';
@@ -53,13 +53,13 @@ export function Screen({ children, footer, tabs, tone = 'light', still = 1 }: Sc
         {footer ? (
           <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
             {/* The page fades out above the buttons, so nothing looks cut off. */}
-            {red ? null : <LinearGradient pointerEvents="none" colors={['rgba(245,246,245,0)', 'rgba(245,246,245,0.96)', colors.bg]} locations={[0, 0.3, 1]} style={styles.fade} />}
+            {red ? null : <LinearGradient pointerEvents="none" colors={[fade(colors.bg, 0), fade(colors.bg, 0.96), colors.bg]} locations={[0, 0.3, 1]} style={styles.fade} />}
             <View style={styles.actions}>{footer}</View>
           </View>
         ) : null}
       </KeyboardAvoidingView>
       {/* Keeps the clock of the phone readable while the page scrolls under it. */}
-      {red || insets.top === 0 ? null : <LinearGradient pointerEvents="none" colors={['rgba(245,246,245,0.98)', 'rgba(245,246,245,0)']} locations={[0.62, 1]} style={[styles.top, { height: insets.top + 14 }]} />}
+      {red || insets.top === 0 ? null : <LinearGradient pointerEvents="none" colors={[fade(colors.bg, 0.98), fade(colors.bg, 0)]} locations={[0.62, 1]} style={[styles.top, { height: insets.top + 14 }]} />}
     </View>
   );
 }
@@ -203,7 +203,7 @@ interface StatProps {
   hint?: string;
 }
 
-/** A number to know, or a filter to tap. The picked one turns black. */
+/** A number to know, or a filter to tap. The picked one turns navy. */
 export function Stat({ value, label, icon, tone = 'grey', on, onPress, hint }: StatProps) {
   const ink = on ? colors.onAct : colors.ink;
   const inner = (

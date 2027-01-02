@@ -25,7 +25,7 @@ export async function setUpNotifications(): Promise<void> {
     handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false }),
   });
   if (Platform.OS !== 'android') return;
-  const common = { lockscreenVisibility: AndroidNotificationVisibility.PUBLIC, lightColor: '#1D5A49' };
+  const common = { lockscreenVisibility: AndroidNotificationVisibility.PUBLIC, lightColor: '#0B5FA5' };
   await Promise.all([
     Notifications.setNotificationChannelAsync('urgent', { ...common, name: 'Urgent', description: 'Emergencies and tests about to expire', importance: AndroidImportance.MAX, vibrationPattern: [0, 300, 150, 300, 150, 300] }),
     Notifications.setNotificationChannelAsync('timers', { ...common, name: 'Timers', description: 'Rest and urine test timers', importance: AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250] }),

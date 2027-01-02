@@ -25,9 +25,9 @@ export function Seated({ sex }: { sex: Sex }) {
     <View style={styles.wrap}>
       <View accessible accessibilityRole="image" accessibilityLabel="A person sits with the back supported, feet flat, and the arm resting on a table at heart level" style={styles.stage}>
         <Svg width="100%" height="100%" viewBox="0 0 320 188">
-          <Path d="M24 176H296" {...INK} stroke="#B9C1BD" strokeWidth={1.6} />
+          <Path d="M24 176H296" {...INK} stroke={colors.mute} strokeWidth={1.6} />
           {/* chair and table */}
-          <Path d="M68 62V176M68 130H136V176M172 110H292M278 110V176" {...INK} stroke="#8B9590" strokeWidth={3} />
+          <Path d="M68 62V176M68 130H136V176M172 110H292M278 110V176" {...INK} stroke={colors.field} strokeWidth={3} />
           {/* legs and feet */}
           <Path d="M100 116H150a9 9 0 0 1 9 9V168" {...INK} strokeWidth={17} />
           <Path d="M100 116H150a9 9 0 0 1 9 9V168" {...INK} stroke={colors.white} strokeWidth={12.6} />
@@ -39,15 +39,15 @@ export function Seated({ sex }: { sex: Sex }) {
             ? <Path d="M112 24c-17-7-34 4-34 21 0 11-2 18-4 25 11 7 34 8 46 0-4-3-7-6-8-11-9 1-14-7-14-16s5-14 14-19z" {...INK} fill={colors.white} />
             : <Path d="M86.5 38c0-13 6-18 16.5-18s16.5 5 16.5 13c-10-.5-22 1-33 5z" {...INK} fill={colors.white} />}
           {/* the arm is as high as the heart */}
-          <Path d="M20 97H300" stroke={colors.pine} strokeWidth={1.6} strokeDasharray="1.5 6" strokeLinecap="round" />
-          <Path d="M101 105c-6-4-8.5-7-8.5-10.3a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1c0 3.3-2.5 6.3-8.5 10.3z" fill={colors.pine} />
+          <Path d="M20 97H300" stroke={colors.blue} strokeWidth={1.6} strokeDasharray="1.5 6" strokeLinecap="round" />
+          <Path d="M101 105c-6-4-8.5-7-8.5-10.3a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1c0 3.3-2.5 6.3-8.5 10.3z" fill={colors.blue} />
           <Path d="M112 82L148 97H210" {...INK} strokeWidth={15} />
           <Path d="M112 82L148 97H210" {...INK} stroke={colors.white} strokeWidth={10.6} />
           {/* cuff and monitor */}
           <Path d="M124 87L141 94" stroke={colors.ink} strokeWidth={21} />
           <Path d="M140 104c12 17 58-16 94-4" {...INK} strokeWidth={1.8} />
           <Rect x={232} y={72} width={50} height={36} rx={7} {...INK} fill={colors.white} />
-          <Path d="M239 88h7l3.5-6 5 12 3.5-6h16" {...INK} stroke={colors.pine} strokeWidth={2} />
+          <Path d="M239 88h7l3.5-6 5 12 3.5-6h16" {...INK} stroke={colors.blue} strokeWidth={2} />
           <Path d="M239 101h12" {...INK} strokeWidth={1.8} />
         </Svg>
       </View>

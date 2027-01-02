@@ -156,5 +156,5 @@ const styles = StyleSheet.create({
   bin: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: tones.red.bg },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden', marginTop: 10 },
-  fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },
+  fill: { height: 4, borderRadius: 2, backgroundColor: colors.blue },
 });

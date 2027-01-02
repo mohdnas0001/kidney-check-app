@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
   part: { flex: 1, minWidth: 0, gap: 5 },
   partWide: { flex: 1.32 },
   bar: { height: 3, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
-  fill: { height: 3, borderRadius: 2, backgroundColor: colors.ink },
+  fill: { height: 3, borderRadius: 2, backgroundColor: colors.blue },
 });

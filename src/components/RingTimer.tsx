@@ -55,8 +55,8 @@ export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' 
       <View accessibilityRole="timer" accessibilityLabel={`${label}, ${done ? doneText : `${countdown(left)} left`}`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <View style={StyleSheet.absoluteFill}>
           <Svg width={size} height={size}>
-            <Path d={marks(size, inner, outer, 0, TICKS)} stroke={done ? tones.green.solid : '#CDD4D0'} strokeWidth={width} strokeLinecap="round" />
-            {done ? null : <Path d={marks(size, inner, outer, gone, TICKS)} stroke={colors.ink} strokeWidth={width} strokeLinecap="round" />}
+            <Path d={marks(size, inner, outer, 0, TICKS)} stroke={done ? tones.green.solid : colors.mute} strokeWidth={width} strokeLinecap="round" />
+            {done ? null : <Path d={marks(size, inner, outer, gone, TICKS)} stroke={colors.blue} strokeWidth={width} strokeLinecap="round" />}
           </Svg>
         </View>
         {done ? null : <Animated.View pointerEvents="none" style={[styles.hand, hand]}><View style={styles.point} /></Animated.View>}
@@ -71,5 +71,5 @@ export function RingTimer({ label, icon, endsAt, length, big, doneText = 'Done' 
 const styles = StyleSheet.create({
   panel: { flex: 1, alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 16 },
   hand: { ...StyleSheet.absoluteFill, alignItems: 'center' },
-  point: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.pine },
+  point: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ink },
 });

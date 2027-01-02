@@ -11,13 +11,13 @@ import { openVisitStep } from '../../../hooks/visitFlow';
 import { isOffline, useApp } from '../../../store';
 import { colors, space } from '../../../theme';
 
-/** The one person to go to now, with the one thing to do. Black means now, white means there is still time, red means danger. */
+/** The one person to go to now, with the one thing to do. Light blue means now, white means there is still time, red means danger. */
 function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry; person: Person; now: number }) {
   const waiting = step.until !== undefined;
   const red = step.tone === 'red';
   const look = red ? styles.nextRed : waiting ? styles.nextWaiting : null;
-  const ink = waiting ? colors.ink : colors.white;
-  const quiet = waiting ? colors.soft : red ? '#FBE4E1' : '#C9D1CD';
+  const ink = red ? colors.onRed : waiting ? colors.ink : colors.ink;
+  const quiet = red ? colors.onRedSoft : waiting ? colors.soft : colors.skyInk;
   // A finished urine test can only be read for a few minutes, so the time left is shown.
   const closes = step.key === 'urine' && visit.urineExpiresAt ? `${countdown(visit.urineExpiresAt - now)} left` : null;
   const label = waiting ? `Back in ${countdown((step.until ?? now) - now)}` : step.label;
@@ -32,7 +32,7 @@ function NextPerson({ entry: { visit, step }, person, now }: { entry: QueueEntry
         <Text variant="title" color={ink} numberOfLines={2}>{person.name}</Text>
         <Text variant="body" color={quiet}>{step.detail}</Text>
       </Pressable>
-      <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'onRed' : waiting ? 'light' : 'onDark'} onPress={open} />
+      <Button title={label} label={`${person.name}, ${step.detail}, ${label}`} kind={red ? 'onRed' : waiting ? 'light' : 'main'} onPress={open} />
     </View>
   );
 }
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   hello: { gap: 2, paddingBottom: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingBottom: 6 },
-  next: { borderRadius: 28, backgroundColor: colors.act, padding: 6, gap: 16 },
+  next: { borderRadius: 28, backgroundColor: colors.sky, padding: 6, gap: 16 },
   nextRed: { backgroundColor: colors.redDeep },
   nextWaiting: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
   who: { gap: 2, paddingHorizontal: space.inset, paddingTop: 10 },
@@ -127,6 +127,6 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 8 },
   places: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   placeBars: { flexDirection: 'row', gap: 3 },
-  place: { width: 3, height: 14, borderRadius: 2, backgroundColor: '#BCC5C0' },
+  place: { width: 3, height: 14, borderRadius: 2, backgroundColor: colors.mute },
   placeOn: { backgroundColor: colors.ink },
 });

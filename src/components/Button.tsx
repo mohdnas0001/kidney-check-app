@@ -8,13 +8,12 @@ import { Press } from './Press';
 import { Text } from './Text';
 
 /** `main` is the one thing to do next. Use it once on a screen. */
-type Kind = 'main' | 'light' | 'red' | 'white' | 'onDark' | 'onRed' | 'clear';
+type Kind = 'main' | 'light' | 'red' | 'white' | 'onRed' | 'clear';
 const looks: Record<Kind, { fill: string; ink: string; /** The circle and the arrow at the end. */ ball?: string; arrow?: string }> = {
-  main: { fill: colors.act, ink: colors.onAct, ball: colors.white, arrow: colors.ink },
+  main: { fill: colors.act, ink: colors.onAct, ball: colors.sky, arrow: colors.ink },
   light: { fill: colors.white, ink: colors.ink },
   red: { fill: colors.red, ink: colors.onRed, ball: colors.white, arrow: colors.redDeep },
   white: { fill: colors.white, ink: colors.redDeep },
-  onDark: { fill: colors.white, ink: colors.ink, ball: colors.act, arrow: colors.white },
   onRed: { fill: colors.white, ink: colors.redDeep, ball: colors.redDeep, arrow: colors.white },
   clear: { fill: 'transparent', ink: colors.ink },
 };
@@ -23,11 +22,12 @@ const BALL = 44;
 
 /** The circle at the end of a big button. On a press one arrow leaves and the next one comes in. */
 function ArrowBall({ on, run, busy, fill, ink }: { on: SharedValue<number>; run: SharedValue<number>; busy: boolean; fill: string; ink: string }) {
-  const ball = useAnimatedStyle(() => ({ opacity: 0.6 + 0.4 * on.value }));
+  // A button that is off keeps only a plain white circle.
+  const ball = useAnimatedStyle(() => ({ opacity: 0.6 + 0.4 * on.value, backgroundColor: interpolateColor(on.value, [0, 1], [colors.white, fill]) }));
   const leaving = useAnimatedStyle(() => ({ transform: [{ translateX: run.value * BALL }] }));
   const coming = useAnimatedStyle(() => ({ transform: [{ translateX: (run.value - 1) * BALL }] }));
   return (
-    <Animated.View style={[styles.ball, { backgroundColor: fill }, ball]}>
+    <Animated.View style={[styles.ball, ball]}>
       {busy ? <ActivityIndicator color={ink} /> : (
         <>
           <Animated.View style={[styles.arrow, leaving]}><Icon name="arrow" color={ink} /></Animated.View>

@@ -63,8 +63,8 @@ export default function Notifications() {
 
 const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: space.inset, borderRadius: radius.inner, backgroundColor: colors.inner },
-  read: { backgroundColor: colors.bg },
+  read: { backgroundColor: 'transparent' },
   words: { flex: 1, minWidth: 0, gap: 2 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.blue },
   dotUrgent: { backgroundColor: colors.red },
 });

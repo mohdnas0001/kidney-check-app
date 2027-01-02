@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
   stepBig: { flex: 1, gap: 6 },
   node: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.2 },
   done: { backgroundColor: colors.act, borderColor: colors.act },
-  next: { backgroundColor: colors.white, borderColor: '#C3CBC7' },
-  link: { position: 'absolute', height: 1.5, backgroundColor: '#C3CBC7' },
+  next: { backgroundColor: colors.white, borderColor: colors.mute },
+  link: { position: 'absolute', height: 1.5, backgroundColor: colors.mute },
   linkSmall: { width: 8, left: -8 },
   linkOn: { backgroundColor: colors.act },
 });
